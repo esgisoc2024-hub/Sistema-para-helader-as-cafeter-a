@@ -69,7 +69,7 @@ function Formulario() {
         <div className="absolute inset-0 bg-gradient-to-b from-[rgba(31,23,19,0.55)] to-[rgba(31,23,19,0.92)]" />
         <div className="relative mx-auto flex h-full max-w-md flex-col">
           <Link href="/" className="lp-marca">Mesa Match</Link>
-          <p className="lp-mano mt-8 text-2xl text-[var(--lp-laton)] lg:mt-16">empezá hoy ♡</p>
+          <p className="lp-mano mt-8 text-2xl text-[var(--lp-laton)] lg:mt-16">Empezá hoy.</p>
           <h2 className="lp-titulo mt-2 text-4xl leading-tight sm:text-5xl">Tu salón, <em>ordenado desde el primer día.</em></h2>
 
           <div className="mt-8 rounded-[22px] border border-white/15 bg-white/5 p-5 backdrop-blur">
@@ -89,7 +89,7 @@ function Formulario() {
           </div>
 
           <ul className="mt-6 space-y-1.5 text-sm text-white/80 lg:mt-auto lg:pt-10">
-            {ventajas(config.dias_prueba).map((v) => <li key={v} className="flex items-center gap-2"><span aria-hidden className="text-[var(--lp-laton)]">♡</span>{v}</li>)}
+            {ventajas(config.dias_prueba).map((v) => <li key={v} className="flex items-center gap-2"><span aria-hidden className="text-[var(--lp-laton)]">✓</span>{v}</li>)}
           </ul>
         </div>
       </aside>
