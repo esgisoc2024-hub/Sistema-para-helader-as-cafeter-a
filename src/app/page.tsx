@@ -145,15 +145,6 @@ export default async function Inicio() {
                 <Image src={vitrina} alt="Helado artesanal de limón en la vitrina de una heladería, con su cartelito" priority sizes="(min-width: 768px) 460px, 92vw"
                   className="lp-respira-lento h-full w-full object-cover" />
               </figure>
-              {/* Sello redondo con texto que gira */}
-              <svg aria-hidden className="lp-sello-giro" viewBox="0 0 120 120">
-                <defs><path id="lp-circulo" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs>
-                <circle cx="60" cy="60" r="58" className="lp-sello-fondo" />
-                <g className="lp-sello-texto">
-                  <text><textPath href="#lp-circulo" textLength="284" lengthAdjust="spacing">{`${config.dias_prueba} días gratis · sin tarjeta · `}</textPath></text>
-                </g>
-                <text x="60" y="68" textAnchor="middle" className="lp-sello-centro">🍦</text>
-              </svg>
               {/* Impresora de comandas apoyada en el borde de la foto: el papel sale por la ranura */}
               <ImpresoraComandas className="lp-impresora" />
               <p className="lp-pie-foto">En tiempo real.</p>
