@@ -54,6 +54,28 @@ body {
 .fondo-velo { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-crema) 42%, transparent); }
 .fondo-velo-suave { background: color-mix(in srgb, var(--color-crema) 45%, transparent); }
 
+/* ── Tema "software" del panel del dueño: fondo claro, tarjetas blancas, letra sobria ──
+   Se aplica con la clase .tema-saas. La carta del cliente, la página de inicio y las pantallas
+   del mostrador (Barra y Mesas) mantienen el estilo de la marca. */
+.tema-saas {
+  --color-crema: #f6f7f9;
+  --color-papel: #ffffff;
+  --color-borde: #e4e7ec;
+  --color-suave: #5d6675;
+  --color-tinta: #1b2230;
+  --color-rubor: #fdecef;
+  --font-titulo: "Nunito Variable", system-ui, sans-serif;
+  background: var(--color-crema);
+  color: var(--color-tinta);
+}
+.tema-saas .font-titulo { font-weight: 800; letter-spacing: -0.015em; }
+.tema-saas.superficie { background: #ffffff; } /* menú lateral y barra superior */
+.tema-saas .sobre-fondo { text-shadow: none; }
+.tema-saas .tarjeta { background: #fff; border-color: var(--color-borde); border-radius: 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); }
+.tema-saas .btn-primario, .tema-saas .btn-secundario { border-radius: 10px; box-shadow: none; }
+.tema-saas .btn-primario:active { transform: scale(0.98); }
+.tema-saas .campo { border-radius: 10px; }
+
 /* ── Escena de la página de inicio: el pedido viaja del celular a la barra (ciclo de 6.5 s) ── */
 .escena-elegido { animation: esc-elegir 6.5s ease-in-out infinite; }
 .escena-boton { animation: esc-boton 6.5s ease-in-out infinite; }
@@ -152,22 +174,39 @@ body {
 .lp-respira-lento { animation: lp-respira 26s ease-in-out infinite alternate; }
 .lp-pie-foto { margin-top: 0.9rem; text-align: right; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--lp-suave); }
 
-/* Ticket de papel térmico: sale de arriba hacia abajo y las líneas aparecen en orden (ciclo de 9 s) */
-.lp-ticket { position: absolute; left: -3.2rem; bottom: 3.5rem; width: 228px; overflow: hidden; filter: drop-shadow(0 18px 22px rgba(31,23,19,0.28)); }
-.lp-ticket-papel { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.55; letter-spacing: 0.02em; color: #2a2421;
-  background: #fbfaf6; padding: 16px 16px 22px;
-  background-image: linear-gradient(transparent 96%, rgba(0,0,0,0.02) 96%); background-size: 100% 6px;
-  -webkit-mask: radial-gradient(5px at 50% 100%, transparent 98%, #000) 0 0 / 12px 100% repeat-x;
-          mask: radial-gradient(5px at 50% 100%, transparent 98%, #000) 0 0 / 12px 100% repeat-x;
-  animation: lp-imprimir 9s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-.lp-ticket-papel > p { opacity: 0; animation: lp-linea-ticket 9s steps(1) infinite; }
-.lp-ticket-papel > p:nth-child(1) { animation-delay: 0.2s; } .lp-ticket-papel > p:nth-child(2) { animation-delay: 0.35s; }
-.lp-ticket-papel > p:nth-child(3) { animation-delay: 0.55s; } .lp-ticket-papel > p:nth-child(4) { animation-delay: 0.7s; }
-.lp-ticket-papel > p:nth-child(5) { animation-delay: 0.9s; } .lp-ticket-papel > p:nth-child(6) { animation-delay: 1.05s; }
-.lp-ticket-papel > p:nth-child(7) { animation-delay: 1.2s; } .lp-ticket-papel > p:nth-child(8) { animation-delay: 1.35s; }
-.lp-ticket-corte { height: 0; margin: 8px 0; border-top: 1px dashed rgba(42,36,33,0.35); }
-@keyframes lp-imprimir { 0% { transform: translateY(-101%); opacity: 1; } 18%, 88% { transform: translateY(0); opacity: 1; } 96%, 100% { transform: translateY(0); opacity: 0; } }
-@keyframes lp-linea-ticket { 0% { opacity: 0; } 2%, 86% { opacity: 1; } 87%, 100% { opacity: 0; } }
+/* ── Impresora de comandas (componente ImpresoraComandas, ciclo de 6.5 s) ── */
+.lp-impresora { position: absolute; left: -3.5rem; bottom: -1.6rem; z-index: 2; }
+.ic { display: flex; flex-direction: column; align-items: center; width: 236px; cursor: pointer; background: none; border: 0; padding: 0; text-align: left;
+  filter: drop-shadow(0 26px 24px rgba(31,23,19,0.32)); }
+.ic:focus-visible { outline: 2px solid var(--lp-terracota); outline-offset: 6px; border-radius: 18px; }
+.ic-zona { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 218px; overflow: hidden; margin-bottom: -6px; }
+.ic-papel { display: block; width: 84%; padding: 14px 13px 16px; color: #2a2421; background: #fbfaf6;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; line-height: 1.55; letter-spacing: 0.02em;
+  box-shadow: inset 0 -14px 12px -12px rgba(0,0,0,0.18);
+  -webkit-mask: radial-gradient(4.5px at 50% 0, transparent 98%, #000) 0 0 / 11px 100% repeat-x;
+          mask: radial-gradient(4.5px at 50% 0, transparent 98%, #000) 0 0 / 11px 100% repeat-x;
+  animation: ic-imprimir 6.5s infinite; }
+@keyframes ic-imprimir {
+  0% { transform: translateY(100%); opacity: 1; animation-timing-function: steps(18, end); }
+  38% { transform: translateY(0); opacity: 1; animation-timing-function: ease-in-out; }
+  84% { transform: translateY(0) rotate(0); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.4); }
+  96%, 100% { transform: translateY(-38%) rotate(-5deg); opacity: 0; } }
+.ic-fila { display: flex; justify-content: space-between; gap: 8px; }
+.ic-item { display: block; margin-top: 3px; }
+.ic-item b { display: block; }
+.ic-detalle { display: block; padding-left: 12px; }
+.ic-corte { display: block; height: 0; margin: 7px 0; border-top: 1px dashed rgba(42,36,33,0.35); }
+.ic-cuerpo { position: relative; display: block; width: 100%; }
+.ic-ranura { position: relative; z-index: 1; display: block; height: 20px; border-radius: 14px 14px 4px 4px;
+  background: linear-gradient(#3b3532, #24201e); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }
+.ic-ranura::after { content: ""; position: absolute; left: 7%; right: 7%; top: 5px; height: 5px; border-radius: 3px; background: #0c0a09; box-shadow: inset 0 2px 2px rgba(0,0,0,0.8); }
+.ic-frente { display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 16px; border-radius: 4px 4px 16px 16px;
+  background: linear-gradient(#2e2927, #1c1817); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -3px 0 rgba(0,0,0,0.35); }
+.ic-marca { font-family: "Fraunces Variable", Georgia, serif; font-style: italic; font-size: 14px; color: rgba(243,237,228,0.55); }
+.ic-luz { width: 8px; height: 8px; border-radius: 50%; background: #4a5a40; animation: ic-luz 6.5s infinite; }
+@keyframes ic-luz { 0%, 38% { background: #9fd07f; box-shadow: 0 0 8px #9fd07f; opacity: 1; } 3%, 9%, 15%, 21%, 27%, 33% { opacity: 0.35; }
+  6%, 12%, 18%, 24%, 30%, 36% { opacity: 1; } 40%, 100% { background: #6f8a5f; box-shadow: none; opacity: 1; } }
+.ic:hover .ic-frente { background: linear-gradient(#35302d, #201c1a); }
 
 .lp-respira { animation: lp-respira 18s ease-in-out infinite alternate; }
 @keyframes lp-respira { from { transform: scale(1.03) translate(0, 0); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
@@ -246,7 +285,7 @@ body {
 .lp-js [data-revelar].lp-visto { opacity: 1; transform: none; }
 
 @media (max-width: 767px) {
-  .lp-ticket { left: -0.4rem; bottom: 2.5rem; width: 196px; } .lp-ticket-papel { font-size: 10.5px; padding: 13px 13px 19px; }
+  .lp-pie-foto { visibility: hidden; } .lp-impresora { left: -0.3rem; bottom: -1.2rem; } .ic { width: 190px; } .ic-zona { height: 186px; } .ic-papel { font-size: 9.6px; padding: 11px 10px 13px; } .ic-frente { height: 46px; }
   .lp-recorrido-fijo > div.relative { grid-template-rows: auto auto; align-content: center; gap: 1.5rem; }
   .lp-telefono { width: 200px; height: 400px; border-radius: 36px; }
   .lp-telefono-pantalla { padding-top: 38px; border-radius: 27px; }
@@ -259,6 +298,26 @@ body {
   .lp-barra-fondo { width: 100%; opacity: 0.12; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp-cartel, .lp-comanda, .lp-ticket-papel > p { opacity: 1 !important; }
+  .lp-cartel, .lp-comanda { opacity: 1 !important; }
+  .ic-papel { transform: none !important; opacity: 1 !important; }
   .lp-recorrido-foto.lp-activa { opacity: 1; }
 }
+
+/* ── Video de presentación ── */
+.lp-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 28px; background: var(--lp-espresso);
+  box-shadow: 0 40px 80px -30px rgba(31,23,19,0.55), 0 0 0 1px rgba(201,169,110,0.35), 0 0 0 10px rgba(201,169,110,0.08); }
+.lp-video-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem;
+  color: #fff; background: radial-gradient(60% 60% at 50% 50%, rgba(31,23,19,0.15), rgba(31,23,19,0.55)); transition: background 0.3s; }
+.lp-video-play:hover { background: radial-gradient(60% 60% at 50% 50%, rgba(31,23,19,0.05), rgba(31,23,19,0.45)); }
+.lp-video-boton { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 999px; background: var(--lp-laton); color: var(--lp-espresso);
+  padding-left: 4px; box-shadow: 0 0 0 10px rgba(201,169,110,0.25); transition: transform 0.3s, box-shadow 0.3s; animation: lp-latido 2.4s ease-in-out infinite; }
+.lp-video-play:hover .lp-video-boton { transform: scale(1.07); box-shadow: 0 0 0 16px rgba(201,169,110,0.2); }
+@keyframes lp-latido { 50% { box-shadow: 0 0 0 18px rgba(201,169,110,0.08); } }
+.lp-video-play:focus-visible { outline: 3px solid var(--lp-laton); outline-offset: -6px; }
+
+/* ── Registro: campos con la paleta de la página de inicio ── */
+.lp-campo { width: 100%; border-radius: 14px; border: 1px solid var(--lp-linea); background: var(--lp-papel); padding: 0.8rem 1rem;
+  color: var(--lp-espresso); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+.lp-campo::placeholder { color: #a89a8e; }
+.lp-campo:focus { border-color: var(--lp-laton); box-shadow: 0 0 0 4px rgba(201,169,110,0.22); }
+.lp-btn:disabled { opacity: 0.6; pointer-events: none; }

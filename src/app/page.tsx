@@ -5,6 +5,10 @@ import "@fontsource-variable/fraunces/opsz-italic.css";
 import "@fontsource/caveat/500.css";
 import { Movimiento } from "@/components/Movimiento";
 import { Recorrido, type Momento } from "@/components/Recorrido";
+import { VideoPresentacion } from "@/components/VideoPresentacion";
+import { ImpresoraComandas } from "@/components/ImpresoraComandas";
+import { precio } from "@/lib/formato";
+import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
 // Fotos propias del cliente
 import charla from "../../public/inicio/charla.webp";
 import terraza from "../../public/inicio/mesa-terraza.webp";
@@ -54,10 +58,24 @@ const ROLES = [
   { quien: "Vos", texto: "Tu carta, tus precios, tu logo y tus colores. Ventas, sabores más pedidos y tiempos de espera." },
 ];
 
+// Precios y días de prueba: los carga la administradora en /admin (se leen de la base cada una hora).
+export const revalidate = 3600;
+async function leerConfig(): Promise<{ dias_prueba: number; precios: { basico: number; premium: number } }> {
+  const base = { dias_prueba: DIAS_PRUEBA_BASE, precios: PRECIOS_BASE };
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, clave = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !clave) return base;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/config_publica`, {
+      method: "POST", headers: { apikey: clave, "Content-Type": "application/json" }, body: "{}", next: { revalidate: 3600 },
+    });
+    return r.ok ? { ...base, ...(await r.json()) } : base;
+  } catch { return base; }
+}
+
 const PLANES = [
-  { nombre: "Básico", para: "Para ordenar el salón",
+  { nombre: "Básico", clave: "basico" as const, para: "Para ordenar el salón",
     incluye: ["Carta por QR con tu marca", "Comandas con campanita siempre activa", "Aviso en la barra cuando una mesa llama", "Mapa de mesas y cobro", "Sabores y opciones por producto", "Reportes de ventas y espera"] },
-  { nombre: "Premium", para: "Para saber si ganás plata", destacado: true,
+  { nombre: "Premium", clave: "premium" as const, para: "Para saber si ganás plata", destacado: true,
     incluye: ["Todo lo del plan Básico", "Caja: apertura y cierre", "Libro diario", "Cuentas por pagar y gastos fijos", "Proveedores, costos y deudas", "Cuentas por cobrar", "Empleados y sueldos con comisiones", "Costos, márgenes y resultado del mes"] },
 ];
 
@@ -67,12 +85,14 @@ const PREGUNTAS = [
   { p: "¿Y si la barra no escucha la campanita?", r: "La campanita vuelve a sonar cada minuto mientras haya comandas sin empezar, y cuando una mesa llama aparece un cartel grande que no se va hasta que alguien toca “Voy”." },
   { p: "¿El cliente paga desde el celular?", r: "No. El sistema registra el pedido y la cuenta; el cobro lo seguís haciendo como siempre: efectivo, posnet o tu QR de Mercado Pago. Sin comisiones nuevas." },
   { p: "¿Emite factura electrónica?", r: "Todavía no. La facturación la seguís haciendo con tu sistema actual." },
-  { p: "¿Hay permanencia?", r: "No. Se paga mes a mes y lo das de baja cuando quieras." },
+  { p: "¿Cómo pago el plan?", r: "Con Mercado Pago, como una suscripción mensual: se debita solo cada mes y no tenés que acordarte de nada." },
+  { p: "¿Hay permanencia?", r: "No. Se paga mes a mes y lo das de baja cuando quieras desde Mercado Pago." },
 ];
 
 const CREDITOS = ["Kris Tian", "Di Bella Coffee", "Vanessa", "carlos lugo", "Dimitar Krastev", "Alexis Rodriguez", "Sadia Alam", "Jonathan Borba", "Petr Sevcovic"];
 
-export default function Inicio() {
+export default async function Inicio() {
+  const config = await leerConfig();
   return (
     <div className="lp">
       <Movimiento />
@@ -88,7 +108,7 @@ export default function Inicio() {
           </div>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             <Link href="/login" className="lp-enlace hidden px-2 text-sm sm:inline">Ingresar</Link>
-            <Link href="/login?modo=registro" className="lp-btn lp-btn-claro whitespace-nowrap">Crear mi local</Link>
+            <Link href="/registro" className="lp-btn lp-btn-claro whitespace-nowrap">Crear mi local</Link>
           </div>
         </nav>
       </header>
@@ -106,7 +126,7 @@ export default function Inicio() {
                 Tus clientes piden desde la mesa con un QR. La comanda llega a la barra con su campanita, y si una mesa llama al mozo, lo ven al instante.
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
-                <Link href="/login?modo=registro" className="lp-btn lp-btn-oscuro">Crear mi local</Link>
+                <Link href="/registro" className="lp-btn lp-btn-oscuro">Crear mi local</Link>
                 <Link href={DEMO} className="lp-btn lp-btn-borde">Probar la carta</Link>
               </div>
               <dl className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-[var(--lp-linea)] pt-6">
@@ -121,19 +141,8 @@ export default function Inicio() {
                 <Image src={baristas} alt="Dos baristas trabajando detrás de la barra de un café" priority sizes="(min-width: 768px) 460px, 92vw"
                   className="lp-respira-lento h-full w-full object-cover" />
               </figure>
-              {/* Comanda impresa: papel térmico que sale línea por línea */}
-              <div className="lp-ticket" aria-label="Comanda de la mesa 4: un vasito de pistacho y dulce de leche, dos flat white" role="img">
-                <div className="lp-ticket-papel">
-                  <p className="flex justify-between"><b>MESA 4</b><span>21:14</span></p>
-                  <p className="lp-ticket-corte" />
-                  <p><b>1 × VASITO 1/4 KG</b></p>
-                  <p className="pl-3">Pistacho · Dulce de leche</p>
-                  <p className="mt-1"><b>2 × FLAT WHITE</b></p>
-                  <p className="pl-3">Leche de almendras</p>
-                  <p className="lp-ticket-corte" />
-                  <p className="flex justify-between"><span>Pidió desde el QR</span><span>#0412</span></p>
-                </div>
-              </div>
+              {/* Impresora de comandas apoyada en el borde de la foto: el papel sale por la ranura */}
+              <ImpresoraComandas className="lp-impresora" />
               <p className="lp-pie-foto">La barra, en tiempo real.</p>
             </div>
           </div>
@@ -144,6 +153,15 @@ export default function Inicio() {
           <p data-revelar className="lp-titulo text-3xl leading-snug sm:text-[2.6rem]">
             Los lugares cambian. <em>La sensación de ser bien atendido</em> es la que hace volver.
           </p>
+        </section>
+
+        {/* ── Video de presentación ── */}
+        <section id="video" aria-label="Video de presentación" className="mx-auto max-w-5xl scroll-mt-10 px-4 pb-24">
+          <div data-revelar>
+            <VideoPresentacion src="/inicio/presentacion.mp4" portada="/inicio/presentacion-portada.webp"
+              titulo="Mesa Match en una heladería: cómo pide el cliente y cómo llega a la barra" />
+          </div>
+          <p data-revelar className="mt-5 text-center text-sm text-[var(--lp-suave)]">10 segundos para ver el sistema funcionando en un salón.</p>
         </section>
 
         {/* ── Un pedido en cuatro tiempos (sección fija con scroll) ── */}
@@ -273,7 +291,7 @@ export default function Inicio() {
             <div data-revelar className="text-center">
               <p className="lp-sobre">Planes</p>
               <h2 className="lp-titulo mt-3 text-4xl sm:text-5xl">Mes a mes, <em>sin permanencia.</em></h2>
-              <p className="mt-3 text-[var(--lp-suave)]">El primer mes es de prueba.</p>
+              <p className="mt-3 text-[var(--lp-suave)]">Probalo {config.dias_prueba} días gratis, sin tarjeta.</p>
             </div>
             <div className="mt-12 grid gap-6 md:grid-cols-2">
               {PLANES.map((p, i) => (
@@ -281,12 +299,13 @@ export default function Inicio() {
                   className={`flex flex-col rounded-[28px] p-9 ${p.destacado ? "lp-oscuro" : "border border-[var(--lp-linea)] bg-[var(--lp-papel)]"}`}>
                   <h3 className="lp-titulo text-4xl">{p.nombre}</h3>
                   <p className={`lp-mano mt-1 text-2xl ${p.destacado ? "text-[var(--lp-laton)]" : "text-[var(--lp-terracota)]"}`}>{p.para}</p>
+                  <p className="mt-4"><span className="lp-titulo text-4xl">{precio(config.precios[p.clave])}</span> <span className="opacity-70">/ mes</span></p>
                   <ul className="mt-6 flex-1 space-y-3">
                     {p.incluye.map((x) => (
                       <li key={x} className="flex gap-3"><span aria-hidden className="text-[var(--lp-laton)]">—</span>{x}</li>
                     ))}
                   </ul>
-                  <Link href="/login?modo=registro" className={`lp-btn mt-9 w-full ${p.destacado ? "lp-btn-laton" : "lp-btn-oscuro"}`}>
+                  <Link href={`/registro?plan=${p.clave}`} className={`lp-btn mt-9 w-full ${p.destacado ? "lp-btn-laton" : "lp-btn-oscuro"}`}>
                     Empezar con {p.nombre}
                   </Link>
                 </article>
@@ -318,7 +337,7 @@ export default function Inicio() {
             <p className="lp-mano text-3xl text-[var(--lp-laton)]">los lugares cambian, la sensación queda.</p>
             <h2 className="lp-titulo mt-3 text-4xl text-white sm:text-6xl">Tu próximo sábado, <em>sin mesas esperando.</em></h2>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <Link href="/login?modo=registro" className="lp-btn lp-btn-laton">Crear mi local</Link>
+              <Link href="/registro" className="lp-btn lp-btn-laton">Crear mi local</Link>
               <Link href={DEMO} className="lp-btn lp-btn-linea">Probar la carta</Link>
             </div>
           </div>
@@ -331,7 +350,7 @@ export default function Inicio() {
           <span>Pedidos en mesa para heladerías y cafeterías.</span>
           <span className="ml-auto flex gap-5">
             <Link href="/login" className="hover:text-white">Ingresar</Link>
-            <Link href="/login?modo=registro" className="hover:text-white">Crear mi local</Link>
+            <Link href="/registro" className="hover:text-white">Crear mi local</Link>
           </span>
           <p className="w-full text-xs text-white/35">Fotos: {CREDITOS.join(", ")} en Unsplash.</p>
         </div>
