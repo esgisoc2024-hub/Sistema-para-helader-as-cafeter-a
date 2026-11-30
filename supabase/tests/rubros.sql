@@ -13,7 +13,7 @@ set role authenticated;
 do $$
 declare r text; n int := 0;
 begin
-  foreach r in array array['heladeria', 'cafeteria', 'restaurante', 'bar', 'pizzeria', 'panaderia', 'hamburgueseria', 'brunch'] loop
+  foreach r in array array['heladeria', 'cafeteria', 'restaurante', 'bar', 'pizzeria', 'hamburgueseria', 'brunch'] loop
     n := n + 1;
     perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000' || lpad(to_hex(n), 2, '0'), false);
     perform public.crear_negocio('Local ' || r, 'Dueño', true, null, 'basico', r);
@@ -22,7 +22,7 @@ end $$;
 reset role;
 
 -- Cada local guardó su rubro y tiene categorías, productos y 8 mesas
-select count(*) = 8 and count(distinct rubro) = 8 and bool_and(nombre = 'Local ' || rubro) as rubro_guardado from negocios;
+select count(*) = 7 and count(distinct rubro) = 7 and bool_and(nombre = 'Local ' || rubro) as rubro_guardado from negocios;
 select bool_and(cats > 1 and prods > 4 and mesas = 8) as cartas_cargadas from (
   select n.rubro,
     (select count(*) from categorias c where c.negocio_id = n.id) cats,

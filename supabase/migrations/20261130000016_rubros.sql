@@ -1,9 +1,9 @@
 -- Rubro del local: el dueño lo elige al crear la cuenta (heladería, cafetería, restaurante, bar, pizzería,
--- panadería, hamburguesería o brunch). Decide la carta de ejemplo y algunos textos del panel.
+-- hamburguesería o brunch). Decide la carta de ejemplo y algunos textos del panel.
 -- Los locales que ya existían quedan como heladería, que es lo que eran.
 
 alter table public.negocios add column rubro text not null default 'heladeria'
-  check (rubro in ('heladeria', 'cafeteria', 'restaurante', 'bar', 'pizzeria', 'panaderia', 'hamburgueseria', 'brunch'));
+  check (rubro in ('heladeria', 'cafeteria', 'restaurante', 'bar', 'pizzeria', 'hamburgueseria', 'brunch'));
 grant update (rubro) on public.negocios to authenticated;
 
 -- Carta de ejemplo según el rubro. La de heladería es la de siempre (cargar_carta_ejemplo(uuid));
@@ -116,28 +116,6 @@ language sql immutable as $$
         {"n": "Cerveza 1 L", "p": 6000}
       ]}
     ]}$j$::jsonb
-  when 'panaderia' then $j${
-    "grupos": [
-      {"n": "Tamaño", "o": [["Chico", 0], ["Grande", 900]]},
-      {"n": "Leche", "o": [["Entera", 0], ["Descremada", 0], ["De almendras", 800]]}
-    ],
-    "cats": [
-      {"n": "Facturas", "p": [
-        {"n": "Medialunas x6", "p": 4800},
-        {"n": "Docena de facturas surtidas", "p": 9500},
-        {"n": "Vigilante", "p": 1200}
-      ]},
-      {"n": "Panes", "p": [
-        {"n": "Pan francés", "d": "1/2 kg", "p": 2500},
-        {"n": "Pan de campo", "p": 4500},
-        {"n": "Chipá x12", "p": 4000}
-      ]},
-      {"n": "Para acompañar", "p": [
-        {"n": "Café", "p": 2800, "g": [["Tamaño", 1, 1]]},
-        {"n": "Café con leche", "p": 3300, "g": [["Tamaño", 1, 1], ["Leche", 1, 1]]},
-        {"n": "Tostado de jamón y queso", "p": 6500}
-      ]}
-    ]}$j$::jsonb
   when 'hamburgueseria' then $j${
     "grupos": [
       {"n": "Punto de la carne", "o": [["Jugosa", 0], ["A punto", 0], ["Bien cocida", 0]]},
@@ -243,7 +221,7 @@ create function public.crear_negocio(p_nombre text, p_mi_nombre text, p_con_demo
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
   v_neg uuid;
-  v_rubro text := case when p_rubro in ('heladeria', 'cafeteria', 'restaurante', 'bar', 'pizzeria', 'panaderia', 'hamburgueseria', 'brunch')
+  v_rubro text := case when p_rubro in ('heladeria', 'cafeteria', 'restaurante', 'bar', 'pizzeria', 'hamburgueseria', 'brunch')
                        then p_rubro else 'heladeria' end;
 begin
   if auth.uid() is null then raise exception 'no_autenticado'; end if;

@@ -19,7 +19,6 @@ import rCafeteria from "../../public/inicio/rubros/cafeteria.webp";
 import rRestaurante from "../../public/inicio/rubros/restaurante.webp";
 import rBar from "../../public/inicio/rubros/bar.webp";
 import rPizzeria from "../../public/inicio/rubros/pizzeria.webp";
-import rPanaderia from "../../public/inicio/rubros/panaderia.webp";
 import rHamburgueseria from "../../public/inicio/rubros/hamburgueseria.webp";
 import rBrunch from "../../public/inicio/rubros/brunch.webp";
 import vitrina from "../../public/inicio/vitrina-helado.webp";
@@ -55,8 +54,6 @@ const RUBROS: Rubro[] = [
     texto: "Otra vuelta sin levantar la mano: la mesa pide la ronda o la cuenta desde el celular y la barra lo ve al instante." },
   { nombre: "Pizzería", foto: rPizzeria, alt: "Pizza napolitana saliendo del horno de leña",
     texto: "Mitad y mitad, gustos y extras en la carta. En el mostrador, los pedidos para llevar en la misma pantalla." },
-  { nombre: "Panadería", foto: rPanaderia, alt: "Bandeja de medialunas y facturas",
-    texto: "Mostrador y mesas en el mismo sistema, con lo más vendido de cada día en los reportes." },
   { nombre: "Hamburguesería", foto: rHamburgueseria, alt: "Hamburguesa con papas fritas sobre fondo oscuro",
     texto: "Punto de la carne, sin cebolla, extra cheddar: cada detalle llega escrito a la plancha." },
   { nombre: "Brunch", foto: rBrunch, alt: "Tostadas francesas con arándanos y banana",

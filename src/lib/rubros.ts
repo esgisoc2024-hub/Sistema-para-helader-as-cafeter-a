@@ -1,6 +1,6 @@
 // Rubros que elige el dueño al crear la cuenta. Son los mismos que promociona la página de inicio.
 // El rubro decide la carta de ejemplo (en la base: cargar_carta_ejemplo) y algunos textos del panel.
-export type Rubro = "heladeria" | "cafeteria" | "restaurante" | "bar" | "pizzeria" | "panaderia" | "hamburgueseria" | "brunch";
+export type Rubro = "heladeria" | "cafeteria" | "restaurante" | "bar" | "pizzeria" | "hamburgueseria" | "brunch";
 
 export interface InfoRubro {
   nombre: string;
@@ -24,8 +24,6 @@ export const RUBROS: Record<Rubro, InfoRubro> = {
     portada: "Una foto de tu trago de la casa o un video de 5 a 10 segundos preparándolo." },
   pizzeria: { nombre: "Pizzería", emoji: "🍕", sector: "Cocina", ejemplo: { nombre: "Pizza muzzarella", precio: 7500 },
     portada: "Una foto de tu pizza recién salida o un video de 5 a 10 segundos del horno." },
-  panaderia: { nombre: "Panadería", emoji: "🥐", sector: "Barra", ejemplo: { nombre: "Medialunas x6", precio: 4800 },
-    portada: "Una foto de tu vitrina o un video de 5 a 10 segundos de las medialunas saliendo del horno." },
   hamburgueseria: { nombre: "Hamburguesería", emoji: "🍔", sector: "Cocina", ejemplo: { nombre: "Doble cheddar", precio: 12500 },
     portada: "Una foto de tu hamburguesa estrella o un video de 5 a 10 segundos en la plancha." },
   brunch: { nombre: "Brunch", emoji: "🥞", sector: "Cocina", ejemplo: { nombre: "Tostadas francesas", precio: 9500 },
