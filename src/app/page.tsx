@@ -1,27 +1,30 @@
 import Link from "next/link";
 import Image from "next/image";
-import "@fontsource-variable/fraunces/opsz.css";
-import "@fontsource-variable/fraunces/opsz-italic.css";
-import "@fontsource/caveat/500.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/manrope";
 import { Movimiento } from "@/components/Movimiento";
 import { Recorrido, type Momento } from "@/components/Recorrido";
 import { VideoPresentacion } from "@/components/VideoPresentacion";
 import { ImpresoraComandas } from "@/components/ImpresoraComandas";
 import { TituloCristal } from "@/components/TituloCristal";
+import { RielRubros, type Rubro } from "@/components/RielRubros";
 import { precio } from "@/lib/formato";
 import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
-// Fotos propias del cliente
-import charla from "../../public/inicio/charla.webp";
-import terraza from "../../public/inicio/mesa-terraza.webp";
 // Fotos de Unsplash (licencia Unsplash: uso comercial libre). Créditos en el pie y en docs/creditos-fotos.md
 import latte from "../../public/inicio/latte-barista.webp";
-import conoCalle from "../../public/inicio/cono-calle.webp";
 import conoFlorencia from "../../public/inicio/cono-florencia.webp";
-import conoLimon from "../../public/inicio/cono-limon.webp";
-import conoChocolate from "../../public/inicio/cono-chocolate.webp";
 import cafeBiscotti from "../../public/inicio/cafe-biscotti.webp";
 import barraCafe from "../../public/inicio/barra-cafe.webp";
 import salonCafe from "../../public/inicio/salon-cafe.webp";
+import rHeladeria from "../../public/inicio/rubros/heladeria.webp";
+import rCafeteria from "../../public/inicio/rubros/cafeteria.webp";
+import rRestaurante from "../../public/inicio/rubros/restaurante.webp";
+import rBar from "../../public/inicio/rubros/bar.webp";
+import rPizzeria from "../../public/inicio/rubros/pizzeria.webp";
+import rPanaderia from "../../public/inicio/rubros/panaderia.webp";
+import rHamburgueseria from "../../public/inicio/rubros/hamburgueseria.webp";
+import rBrunch from "../../public/inicio/rubros/brunch.webp";
 import vitrina from "../../public/inicio/vitrina-helado.webp";
 
 // Mesa 1 de "Heladería Demo": carta de prueba en modo demo (no crea pedidos reales).
@@ -44,12 +47,23 @@ const DOLORES = [
   { hoy: "La mesa 4 levanta la mano y nadie la ve.", con: "La barra recibe un cartel grande con sonido: “Mesa 4 llama al mozo”. Hasta que alguien va." },
 ];
 
-const GALERIA = [
-  { foto: conoCalle, alt: "Mano sosteniendo un cucurucho en una calle de Siena", nota: "una vuelta, un cucurucho", giro: -5, prof: 0.14, clase: "lp-g1" },
-  { foto: charla, alt: "Dos personas conversando con un café bajo una lámpara cálida", nota: "café & charla ♡", giro: 3, prof: 0.05, clase: "lp-g2" },
-  { foto: conoLimon, alt: "Cucurucho de helado de limón apoyado en un vaso sobre mármol", nota: "limón, siempre", giro: -2, prof: 0.2, clase: "lp-g3" },
-  { foto: terraza, alt: "Mesa en una terraza al atardecer con dos cafés y medialunas", nota: "una mesa, dos historias", giro: 4, prof: 0.09, clase: "lp-g4" },
-  { foto: conoChocolate, alt: "Cucurucho de chocolate y vainilla", nota: "chocolate & vainilla", giro: -4, prof: 0.17, clase: "lp-g5" },
+const RUBROS: Rubro[] = [
+  { nombre: "Heladería", lado: "Lado A · Sabores", foto: rHeladeria, alt: "Cucurucho de helado de limón", color: "#e8d27a",
+    texto: "Cucurucho, vasito o kilo: el cliente elige los sabores desde la mesa y, si se termina el pistacho, desaparece de la carta con un toque." },
+  { nombre: "Cafetería", lado: "Lado A · Espresso", foto: rCafeteria, alt: "Latte con arte en la espuma", color: "#c9a96e",
+    texto: "Tipo de leche, tamaño y extras sin errores. La mañana sale más rápida y la barra sabe qué mesa sigue." },
+  { nombre: "Restaurante", lado: "Lado B · Salón", foto: rRestaurante, alt: "Chef terminando un plato con salsa", color: "#b0603e",
+    texto: "La comanda llega a la cocina con la mesa y los minutos de espera; el mozo cobra desde el mapa de mesas." },
+  { nombre: "Bar", lado: "Lado B · Noche", foto: rBar, alt: "Trago ámbar servido sobre un hielo grande", color: "#8f4527",
+    texto: "Segunda vuelta sin levantar la mano: la mesa pide otra ronda o la cuenta desde el celular y la barra lo ve al instante." },
+  { nombre: "Pizzería", lado: "Lado A · Horno", foto: rPizzeria, alt: "Pizza napolitana saliendo del horno de leña", color: "#d9784a",
+    texto: "Mitad y mitad, gustos y extras en la carta. Y en el mostrador, los pedidos para llevar en la misma pantalla." },
+  { nombre: "Panadería", lado: "Lado A · Mostrador", foto: rPanaderia, alt: "Bandeja de medialunas y facturas", color: "#e2b77d",
+    texto: "Venta por mostrador y mesas en el mismo sistema, con lo más vendido de cada día en los reportes." },
+  { nombre: "Hamburguesería", lado: "Lado B · Plancha", foto: rHamburgueseria, alt: "Hamburguesa con papas fritas sobre fondo oscuro", color: "#a7864d",
+    texto: "Punto de la carne, sin cebolla, extra cheddar: cada detalle llega escrito a la plancha, sin teléfono descompuesto." },
+  { nombre: "Brunch", lado: "Lado A · Domingo", foto: rBrunch, alt: "Tostadas francesas con arándanos y banana", color: "#6f7d5f",
+    texto: "Los domingos de salón lleno se ordenan solos: cada mesa pide a su ritmo y la cocina recibe todo en orden." },
 ];
 
 const ROLES = [
@@ -90,7 +104,7 @@ const PREGUNTAS = [
   { p: "¿Hay permanencia?", r: "No. Se paga mes a mes y lo das de baja cuando quieras desde Mercado Pago." },
 ];
 
-const CREDITOS = ["Haberdoedas", "Di Bella Coffee", "Vanessa", "carlos lugo", "Dimitar Krastev", "Alexis Rodriguez", "Sadia Alam", "Jonathan Borba", "Petr Sevcovic"];
+const CREDITOS = ["Haberdoedas", "Urban Gyllström", "Adam Jaime", "Fabrizio Pullara", "Mink Mingle", "amin ramezani", "Joseph Gonzalez", "carlos lugo", "Di Bella Coffee", "Vanessa", "Sadia Alam", "Jonathan Borba", "Petr Sevcovic"];
 
 export default async function Inicio() {
   const config = await leerConfig();
@@ -103,6 +117,7 @@ export default async function Inicio() {
           <Link href="/" className="lp-marca whitespace-nowrap">Mesa Match</Link>
           <div className="hidden flex-1 justify-center gap-7 text-[13px] tracking-[0.14em] uppercase md:flex">
             <a href="#como-funciona" className="lp-enlace">Cómo funciona</a>
+            <a href="#rubros" className="lp-enlace">Rubros</a>
             <a href="#barra" className="lp-enlace">La barra</a>
             <a href="#planes" className="lp-enlace">Planes</a>
             <a href="#preguntas" className="lp-enlace">Preguntas</a>
@@ -119,7 +134,7 @@ export default async function Inicio() {
         <section className="lp-portada">
           <div className="mx-auto grid min-h-[100svh] max-w-6xl items-center gap-14 px-4 pb-16 pt-28 md:grid-cols-[1fr_0.95fr] md:gap-16">
             <div className="lp-entrada">
-              <p className="lp-sobre">Pedidos en mesa · Heladerías y cafeterías</p>
+              <p className="lp-sobre">Pedidos en mesa · Para gastronómicos</p>
               <h1 className="lp-titulo mt-5 text-[2.9rem] leading-[1.02] sm:text-6xl md:text-[4.4rem]">
                 <TituloCristal texto="Que nadie en tu salón espere de más.">
                   Que nadie en tu salón <em>espere</em> de más.
@@ -192,26 +207,18 @@ export default async function Inicio() {
           </div>
         </section>
 
-        {/* ── Galería en distintos planos ── */}
-        <section className="lp-galeria">
-          <div className="mx-auto max-w-6xl px-4 pt-24 text-center">
-            <p data-revelar className="lp-sobre">Lugares que dan ganas de volver</p>
-            <h2 data-revelar className="lp-titulo mx-auto mt-3 max-w-2xl text-4xl leading-tight sm:text-5xl">Cada mesa <em>cuenta una historia.</em></h2>
+        {/* ── Para cada gastronómico: riel de discos ── */}
+        <section id="rubros" className="scroll-mt-20 overflow-hidden py-24">
+          <div className="mx-auto max-w-6xl px-4">
+            <div data-revelar className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+              <div>
+                <p className="lp-sobre">Para gastronómicos</p>
+                <h2 className="lp-titulo mt-3 max-w-2xl text-4xl leading-tight sm:text-6xl">Cada local tiene su ritmo. <em>Elegí el tuyo.</em></h2>
+              </div>
+              <p className="max-w-xs text-[var(--lp-suave)]">Heladerías, cafés, bares, pizzerías, restaurantes: la misma carta por QR y la misma barra en vivo, a tu manera.</p>
+            </div>
           </div>
-          <div className="lp-galeria-escena">
-            {GALERIA.map((g) => (
-              <figure key={g.nota} className={`lp-galeria-item ${g.clase}`}>
-                <div data-paralaje={g.prof}>
-                  <div data-revelar className="lp-polaroid" style={{ "--giro": `${g.giro}deg` } as React.CSSProperties}>
-                    <div className="relative aspect-[4/5] overflow-hidden">
-                      <Image src={g.foto} alt={g.alt} fill sizes="(min-width: 768px) 300px, 45vw" className="lp-respira object-cover" />
-                    </div>
-                    <figcaption className="lp-mano mt-2 text-center text-xl text-[var(--lp-cacao)]">{g.nota}</figcaption>
-                  </div>
-                </div>
-              </figure>
-            ))}
-          </div>
+          <div data-revelar className="mt-14"><RielRubros rubros={RUBROS} /></div>
         </section>
 
         {/* ── Probalo ahora ── */}
@@ -351,7 +358,7 @@ export default async function Inicio() {
       <footer className="bg-[var(--lp-espresso)] py-10 text-sm text-white/55">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4">
           <span className="lp-marca text-white">Mesa Match</span>
-          <span>Pedidos en mesa para heladerías y cafeterías.</span>
+          <span>Pedidos en mesa para gastronómicos.</span>
           <span className="ml-auto flex gap-5">
             <Link href="/login" className="hover:text-white">Ingresar</Link>
             <Link href="/registro" className="hover:text-white">Crear mi local</Link>
