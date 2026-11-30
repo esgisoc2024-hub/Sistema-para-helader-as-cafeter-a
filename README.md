@@ -33,6 +33,7 @@ Fuera de la v1: facturación electrónica ARCA, cobro online en el QR, stock de 
 - Una **cuenta** es la visita de un grupo a una mesa: se abre con el primer pedido y se cierra al cobrar, así la mesa siguiente arranca de cero.
 - Una **venta de mostrador** (`venta_mostrador`) crea el pedido y lo cobra en un solo paso: la cuenta no tiene mesa y se cierra en el momento, el pago entra a la caja abierta y a los reportes, y el pedido lleva un número de ticket que se reinicia cada día. Si “Lo prepara la barra” está activo, aparece en las comandas como “Mostrador · N° 12”; si no, queda como entregado.
 - El dueño crea el negocio (opcionalmente con carta de ejemplo y 8 mesas) y comparte un **código de equipo**; quien se une entra como mozo y el dueño le cambia el rol.
+- **Rubro del local**: al crear la cuenta el dueño elige heladería, cafetería, restaurante, bar, pizzería, hamburguesería o brunch (`/registro?rubro=pizzeria` lo deja elegido). El rubro carga su propia carta de ejemplo (`cargar_carta_ejemplo(negocio, rubro)`) y adapta textos del panel: la pantalla de comandas se llama "Cocina" en restaurante, pizzería, hamburguesería y brunch. Se cambia en Local y QR → Apariencia. Los locales anteriores quedan como heladería.
 
 ## Puesta en marcha
 
@@ -68,6 +69,13 @@ La prueba gratis, la gracia y la suscripción con Mercado Pago tienen su propia 
 ```bash
 createdb suscripcion && psql -d suscripcion -f supabase/tests/stub_supabase.sql \
   $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/suscripcion.sql
+```
+
+Los rubros (carta de ejemplo de cada uno, valor por defecto y pedido desde el QR) tienen su prueba (termina con `RUBROS OK`):
+
+```bash
+createdb rubros && psql -d rubros -f supabase/tests/stub_supabase.sql \
+  $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/rubros.sql
 ```
 
 ## Prueba gratis y suscripción
