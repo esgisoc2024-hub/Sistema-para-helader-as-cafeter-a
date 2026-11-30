@@ -159,7 +159,7 @@ export default async function Inicio() {
         <section id="video" aria-label="Video de presentación" className="mx-auto max-w-5xl scroll-mt-10 px-4 pb-24">
           <div data-revelar>
             <VideoPresentacion src="/inicio/presentacion.mp4" portada="/inicio/presentacion-portada.webp"
-              titulo="Mesa Match en una heladería: cómo pide el cliente y cómo llega a la barra" />
+              titulo="Mesa Match en 10 segundos: el cliente pide con un QR, la barra lo ve al instante y sirve para todo gastronómico" />
           </div>
           <p data-revelar className="mt-5 text-center text-sm text-[var(--lp-suave)]">10 segundos para ver el sistema funcionando en un salón.</p>
         </section>

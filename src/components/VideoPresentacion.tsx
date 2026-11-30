@@ -16,7 +16,7 @@ export function VideoPresentacion({ src, portada, titulo }: { src: string; porta
           <span className="lp-video-boton" aria-hidden>
             <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
           </span>
-          <span className="lp-mano text-2xl">mirá cómo funciona ♡</span>
+          <span className="lp-mano text-xl">Ver cómo funciona</span>
         </button>
       )}
     </div>
