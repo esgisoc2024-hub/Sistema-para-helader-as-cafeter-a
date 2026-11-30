@@ -41,6 +41,19 @@ function Formulario() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [cargando, setCargando] = useState(false);
+  // "Olvidé mi contraseña" (solo dueños: las cuentas del equipo no tienen email y se las renueva el dueño).
+  const [recuperar, setRecuperar] = useState(false);
+
+  async function pedirEnlace(e: React.FormEvent) {
+    e.preventDefault();
+    setError(""); setInfo(""); setCargando(true);
+    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/restablecer` });
+    setCargando(false);
+    // Mismo mensaje exista o no la cuenta, para no revelar qué emails están registrados.
+    if (error && !/rate|seconds/i.test(error.message)) return setError(mensajeError(error));
+    if (error) return setError("Ya te mandamos un enlace hace un momento. Esperá un minuto y probá de nuevo.");
+    setInfo("Si ese email tiene una cuenta, te llegó un enlace para elegir una contraseña nueva. Revisá también la carpeta de spam.");
+  }
 
   async function entrarDemo(u: string) {
     setModo("equipo"); setRegistro(false); setCodigo(DEMO_CODIGO); setUsuario(u); setClave(DEMO_CLAVE);
@@ -76,6 +89,21 @@ function Formulario() {
     <main className="grid min-h-dvh place-items-center px-4 py-8">
       <Fondo />
       <div className="w-full max-w-sm space-y-4">
+      {recuperar ? (
+        <form onSubmit={pedirEnlace} className="tarjeta w-full p-6">
+          <Link href="/" className="text-sm font-semibold text-frutilla">Mesa Match</Link>
+          <h1 className="mt-1 font-titulo text-2xl">Recuperar contraseña</h1>
+          <p className="mt-2 text-sm text-suave">Escribí el email con el que creaste tu local y te mandamos un enlace para elegir una contraseña nueva.</p>
+          <label className="etiqueta mt-5" htmlFor="email-recuperar">Email</label>
+          <input id="email-recuperar" type="email" required autoComplete="email" className="campo" value={email} onChange={(e) => setEmail(e.target.value)} />
+          {error && <p role="alert" className="mt-3 text-sm text-frutilla-osc">{error}</p>}
+          {info && <p role="status" className="mt-3 text-sm text-menta">{info}</p>}
+          <button className="btn-primario mt-5 w-full" disabled={cargando}>{cargando ? "Enviando…" : "Enviarme el enlace"}</button>
+          <button type="button" className="mt-3 block w-full text-center text-sm text-suave underline" onClick={() => { setRecuperar(false); setError(""); setInfo(""); }}>
+            Volver a ingresar
+          </button>
+        </form>
+      ) : (
       <form onSubmit={enviar} className="tarjeta w-full p-6">
         <Link href="/" className="text-sm font-semibold text-frutilla">Mesa Match</Link>
         <h1 className="mt-1 font-titulo text-2xl">{registro ? "Crear cuenta" : "Ingresar"}</h1>
@@ -110,13 +138,19 @@ function Formulario() {
         {error && <p role="alert" className="mt-3 text-sm text-frutilla-osc">{error}</p>}
         {info && <p role="status" className="mt-3 text-sm text-menta">{info}</p>}
         <button className="btn-primario mt-5 w-full" disabled={cargando}>{cargando ? "Un momento…" : registro ? "Crear cuenta" : "Ingresar"}</button>
+        {modo === "duenio" && !registro && (
+          <button type="button" className="mt-3 block w-full text-center text-sm font-semibold underline" onClick={() => { setRecuperar(true); setError(""); setInfo(""); }}>
+            Olvidé mi contraseña
+          </button>
+        )}
         {modo === "duenio" && (
           <Link href="/registro" className="mt-3 block w-full text-center text-sm text-suave underline">No tengo cuenta, quiero crear una</Link>
         )}
-        {modo === "equipo" && !registro && <p className="mt-3 text-center text-xs text-suave">Tu usuario y contraseña te los da el dueño del local.</p>}
+        {modo === "equipo" && !registro && <p className="mt-3 text-center text-xs text-suave">Tu usuario y contraseña te los da el dueño del local. Si te olvidaste la contraseña, pedile una nueva.</p>}
       </form>
+      )}
 
-      {!registro && (
+      {!registro && !recuperar && (
         <section aria-labelledby="demo-titulo" className="tarjeta p-5">
           <h2 id="demo-titulo" className="font-extrabold">¿Querés ver cómo lo usa tu equipo?</h2>
           <p className="mt-1 text-sm text-suave">Entrá con una cuenta de demostración, sin crear nada.</p>
