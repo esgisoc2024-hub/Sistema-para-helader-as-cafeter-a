@@ -87,6 +87,7 @@ export default function Barra() {
                           {p.items_pedido?.map((it) => (
                             <li key={it.id} className="leading-snug">
                               <span className="font-semibold">{it.cantidad} × {it.nombre_producto}</span>
+                              {it.promo && <span className="ml-1.5 rounded-full bg-limon/40 px-2 py-0.5 text-xs font-extrabold">{Number(it.precio_unitario) === 0 ? `Gratis · ${it.promo}` : it.promo}</span>}
                               {it.opciones.length > 0 && <span className="block text-sm text-choco">{textoOpciones(it.opciones)}</span>}
                               {it.nota && <span className="block text-sm italic text-frutilla-osc">“{it.nota}”</span>}
                             </li>

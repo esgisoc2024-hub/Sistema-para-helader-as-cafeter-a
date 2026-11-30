@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { mensajeError, precio, textoOpciones } from "@/lib/formato";
+import { precioBase, totalConPromos } from "@/lib/promos";
+import { PrecioProducto } from "@/components/PrecioPromo";
 import { ElegirOpciones, type OpcionCarrito } from "@/components/ElegirOpciones";
 import type { CartaMostrador, MedioPago, ProductoPublico } from "@/lib/tipos";
 
@@ -11,7 +13,7 @@ import type { CartaMostrador, MedioPago, ProductoPublico } from "@/lib/tipos";
  * si no (un cucurucho que se sirve en el momento), queda como entregado. En los dos casos entra a la caja y a los reportes. */
 
 interface Linea { clave: string; producto: ProductoPublico; cantidad: number; opciones: OpcionCarrito[]; nota: string }
-const precioLinea = (l: Linea) => Number(l.producto.precio) + l.opciones.reduce((s, o) => s + Number(o.extra), 0);
+const extrasLinea = (l: Linea) => l.opciones.reduce((s, o) => s + Number(o.extra), 0);
 const MEDIOS: { id: MedioPago; texto: string }[] = [
   { id: "efectivo", texto: "Efectivo" }, { id: "qr", texto: "QR / MP" }, { id: "tarjeta", texto: "Tarjeta" },
 ];
@@ -52,7 +54,12 @@ export default function Mostrador() {
     try { localStorage.setItem("mostrador-a-barra", v ? "si" : "no"); } catch {}
   }
 
-  const total = lineas.reduce((s, l) => s + precioLinea(l) * l.cantidad, 0);
+  const actual = (l: Linea) => carta?.categorias.flatMap((c) => c.productos).find((p) => p.id === l.producto.id) ?? l.producto;
+  const lineasPrecio = lineas.map((l) => {
+    const p = actual(l);
+    return { promo: p.promo, precioLista: Number(p.precio) + extrasLinea(l), unitario: precioBase(p) + extrasLinea(l), cantidad: l.cantidad };
+  });
+  const { total, ahorro } = totalConPromos(lineasPrecio);
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
   const montoPagaCon = Number(pagaCon.replace(/\D/g, "")) || 0;
   const vuelto = medio === "efectivo" && montoPagaCon > 0 ? montoPagaCon - total : null;
@@ -130,7 +137,7 @@ export default function Mostrador() {
                   className="tarjeta flex h-full min-h-24 w-full flex-col justify-between p-3 text-left transition active:scale-95">
                   <span className="font-extrabold leading-snug">{p.nombre}</span>
                   {p.descripcion && <span className="text-xs text-suave">{p.descripcion}</span>}
-                  <span className="mt-1 font-extrabold text-frutilla">{precio(p.precio)}</span>
+                  <PrecioProducto producto={p} className="mt-1" />
                 </button>
               </li>
             ))}
@@ -152,7 +159,8 @@ export default function Mostrador() {
                   <p className="font-semibold leading-snug">{l.producto.nombre}</p>
                   {l.opciones.length > 0 && <p className="text-sm text-choco">{textoOpciones(l.opciones)}</p>}
                   {l.nota && <p className="text-sm italic text-suave">“{l.nota}”</p>}
-                  <p className="text-sm">{precio(precioLinea(l) * l.cantidad)}</p>
+                  <p className="text-sm">{precio(lineasPrecio[lineas.indexOf(l)].unitario * l.cantidad)}
+                    {actual(l).promo && <span className="ml-2 rounded-full bg-limon/40 px-2 py-0.5 text-xs font-extrabold">{actual(l).promo!.etiqueta}</span>}</p>
                 </div>
                 <button aria-label="Quitar uno" className="h-9 w-9 rounded-full border border-borde" onClick={() => cambiarCantidad(l.clave, -1)}>−</button>
                 <span className="w-5 text-center font-semibold">{l.cantidad}</span>
@@ -162,6 +170,7 @@ export default function Mostrador() {
           </ul>
 
           <div className="mt-3 border-t border-borde pt-3">
+            {ahorro > 0 && <div className="flex justify-between text-sm font-extrabold text-menta"><span>Promos</span><span>− {precio(ahorro)}</span></div>}
             <div className="flex justify-between font-titulo text-2xl"><span>Total</span><span>{precio(total)}</span></div>
 
             <label className="mt-3 flex items-center gap-2 text-sm font-semibold">

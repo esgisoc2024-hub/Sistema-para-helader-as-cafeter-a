@@ -1,3 +1,4 @@
+import type { PromoProducto, PromoVigente } from "@/lib/promos";
 export type Rol = "duenio" | "mozo" | "barra";
 export type EstadoPedido = "nuevo" | "preparando" | "listo" | "entregado" | "cancelado";
 export type EstadoMesa = "libre" | "ocupada" | "pide_cuenta";
@@ -17,7 +18,8 @@ export interface GrupoOpciones { id: string; nombre: string; orden: number }
 export interface Opcion { id: string; grupo_id: string; nombre: string; precio_extra: number; disponible: boolean; orden: number }
 export interface ProductoGrupo { producto_id: string; grupo_id: string; minimo: number; maximo: number; orden: number }
 export interface OpcionElegida { grupo: string; nombre: string; extra: number }
-export interface ItemPedido { id: string; nombre_producto: string; cantidad: number; precio_unitario: number; opciones: OpcionElegida[]; nota: string | null }
+export interface ItemPedido { id: string; nombre_producto: string; cantidad: number; precio_unitario: number; opciones: OpcionElegida[]; nota: string | null;
+  precio_lista?: number | null; promo?: string | null }
 export interface Pedido {
   // Un pedido de mostrador no tiene mesa: tiene número de ticket del día.
   id: string; mesa_id: string | null; cuenta_id: string; numero_mesa: number | null; numero_ticket: number | null;
@@ -33,11 +35,13 @@ export interface GrupoPublico {
 }
 export interface ProductoPublico {
   id: string; nombre: string; descripcion: string | null; precio: number; foto_url: string | null; grupos: GrupoPublico[];
+  promo?: PromoProducto | null;
 }
 export interface CartaPublica {
   suspendido?: boolean;
   negocio: string; mesa: number; logo_url: string | null; color: string | null;
   portada_url: string | null; portada_tipo: "imagen" | "video" | null;
+  promos?: PromoVigente[];
   categorias: { id: string; nombre: string; productos: ProductoPublico[] }[];
 }
 export interface EstadoMesaPublico {
@@ -48,5 +52,6 @@ export interface EstadoMesaPublico {
 // Lo que devuelve carta_mostrador() para el personal: la misma carta, sin mesa.
 export interface CartaMostrador {
   negocio: string; logo_url: string | null; color: string | null;
+  promos?: PromoVigente[];
   categorias: { id: string; nombre: string; productos: ProductoPublico[] }[];
 }

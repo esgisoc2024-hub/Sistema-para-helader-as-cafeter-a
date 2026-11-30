@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen, ChartColumn, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
   Receipt, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
+  Tag,
 } from "lucide-react";
 import { useSesion } from "@/lib/useSesion";
 import { supabase } from "@/lib/supabase";
@@ -148,6 +149,7 @@ const OPERACION: Item[] = [
 ];
 const MI_LOCAL: Item[] = [
   { href: "/panel/carta", texto: "Carta", icono: BookOpen },
+  { href: "/panel/promociones", texto: "Promociones", icono: Tag },
   { href: "/panel/local", texto: "Local y QR", icono: QrCode },
   { href: "/panel/reportes", texto: "Reportes", icono: ChartColumn },
   { href: "/panel/suscripcion", texto: "Mi plan", icono: CreditCard },

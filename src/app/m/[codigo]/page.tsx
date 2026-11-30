@@ -7,11 +7,13 @@ import { supabase } from "@/lib/supabase";
 import { estiloMarca } from "@/lib/color";
 import { Fondo } from "@/components/Fondo";
 import { ETIQUETA_ESTADO, mensajeError, precio, textoOpciones } from "@/lib/formato";
+import { precioBase, totalConPromos } from "@/lib/promos";
+import { PrecioProducto, FranjaPromos } from "@/components/PrecioPromo";
 import type { CartaPublica, EstadoMesaPublico, ProductoPublico } from "@/lib/tipos";
 import { ElegirOpciones, Hoja, type OpcionCarrito } from "@/components/ElegirOpciones";
 
 interface LineaCarrito { clave: string; producto: ProductoPublico; cantidad: number; opciones: OpcionCarrito[]; nota: string }
-const precioLinea = (l: LineaCarrito) => Number(l.producto.precio) + l.opciones.reduce((s, o) => s + Number(o.extra), 0);
+const extrasLinea = (l: LineaCarrito) => l.opciones.reduce((s, o) => s + Number(o.extra), 0);
 
 const PASOS = ["nuevo", "preparando", "listo", "entregado"] as const;
 
@@ -66,7 +68,13 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
     return () => clearTimeout(t);
   }, [aviso]);
 
-  const totalCarrito = carrito.reduce((s, l) => s + precioLinea(l) * l.cantidad, 0);
+  // El producto con su promo de ahora (el carrito guardado puede tener una promo vieja).
+  const actual = (l: LineaCarrito) => carta?.categorias.flatMap((c) => c.productos).find((p) => p.id === l.producto.id) ?? l.producto;
+  const lineasPrecio = carrito.map((l) => {
+    const p = actual(l);
+    return { promo: p.promo, precioLista: Number(p.precio) + extrasLinea(l), unitario: precioBase(p) + extrasLinea(l), cantidad: l.cantidad };
+  });
+  const { total: totalCarrito, ahorro } = totalConPromos(lineasPrecio);
   const unidades = carrito.reduce((s, l) => s + l.cantidad, 0);
 
   function agregar(producto: ProductoPublico, opciones: OpcionCarrito[], nota: string) {
@@ -91,7 +99,7 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
   // Demo: arma el pedido en pantalla y lo hace avanzar solo (recibido → preparando → listo).
   function enviarDemo() {
     const id = crypto.randomUUID();
-    const total = carrito.reduce((s, l) => s + precioLinea(l) * l.cantidad, 0);
+    const total = totalCarrito;
     const pedido = {
       id, estado: "nuevo" as const, creado_at: new Date().toISOString(), total,
       items: carrito.map((l) => ({ nombre: l.producto.nombre, cantidad: l.cantidad, opciones: l.opciones })),
@@ -191,6 +199,7 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
 
       {vista === "carta" ? (
         <div className="space-y-8 px-4 pt-4">
+          {carta.promos && carta.promos.length > 0 && <FranjaPromos promos={carta.promos} />}
           {carta.categorias.filter((c) => c.productos.length).map((c) => (
             <section key={c.id} id={`cat-${c.id}`} className="scroll-mt-32">
               <h2 className="sobre-fondo mb-4 font-titulo text-3xl">{c.nombre}</h2>
@@ -206,7 +215,7 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
                       <div className={p.foto_url ? "flex-1 p-3 pr-12" : "min-w-0 flex-1"}>
                         <p className="text-lg font-extrabold leading-snug">{p.nombre}</p>
                         {p.descripcion && <p className="text-sm text-suave">{p.descripcion}</p>}
-                        <p className="mt-1 font-extrabold text-frutilla">{precio(p.precio)}</p>
+                        <PrecioProducto producto={p} className="mt-1" />
                       </div>
                       <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-frutilla text-2xl font-extrabold text-white transition duration-300 group-active:rotate-180 group-active:scale-125 ${p.foto_url ? "absolute bottom-3 right-3" : ""}`}>+</span>
                       <span className="sr-only">Agregar</span>
@@ -279,7 +288,8 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
                   <p className="font-semibold">{l.producto.nombre}</p>
                   {l.opciones.length > 0 && <p className="text-sm text-suave">{textoOpciones(l.opciones)}</p>}
                   {l.nota && <p className="text-sm italic text-suave">“{l.nota}”</p>}
-                  <p className="text-sm">{precio(precioLinea(l) * l.cantidad)}</p>
+                  <p className="text-sm">{precio(lineasPrecio[carrito.indexOf(l)].unitario * l.cantidad)}
+                    {actual(l).promo && <span className="ml-2 rounded-full bg-limon/40 px-2 py-0.5 text-xs font-extrabold">{actual(l).promo!.etiqueta}</span>}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button aria-label="Quitar uno" className="h-9 w-9 rounded-full border border-borde" onClick={() => cambiarCantidad(l.clave, -1)}>−</button>
@@ -289,6 +299,7 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
               </li>
             ))}
           </ul>
+          {ahorro > 0 && <p className="mt-3 flex justify-between text-sm font-extrabold text-menta"><span>Ahorrás con promos</span><span>− {precio(ahorro)}</span></p>}
           <button disabled={enviando || !carrito.length} onClick={enviar} className="btn-primario mt-4 flex w-full justify-between">
             <span>{enviando ? "Enviando…" : "Confirmar pedido"}</span><span>{precio(totalCarrito)}</span>
           </button>

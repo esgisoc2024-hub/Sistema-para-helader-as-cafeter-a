@@ -139,7 +139,8 @@ function DetalleMesa({ mesa, pedidos, total, onCerrar, onCambio }: {
               <ul className="mt-2 space-y-1">
                 {p.items_pedido?.map((it) => (
                   <li key={it.id} className="flex justify-between gap-3">
-                    <span>{it.cantidad} × {it.nombre_producto}{it.opciones.length > 0 && <span className="text-sm text-suave"> ({textoOpciones(it.opciones)})</span>}</span>
+                    <span>{it.cantidad} × {it.nombre_producto}{it.opciones.length > 0 && <span className="text-sm text-suave"> ({textoOpciones(it.opciones)})</span>}
+                      {it.promo && <span className="block text-xs font-bold text-menta">{it.promo}{it.precio_lista ? ` · antes ${precio(it.cantidad * it.precio_lista)}` : ""}</span>}</span>
                     <span className="shrink-0">{precio(it.cantidad * it.precio_unitario)}</span>
                   </li>
                 ))}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { precio } from "@/lib/formato";
+import { precioBase } from "@/lib/promos";
 import type { ProductoPublico } from "@/lib/tipos";
 
 // Selector de sabores y opciones de un producto, y la hoja que sube desde abajo. Lo usan la carta del QR y el mostrador.
@@ -27,7 +28,7 @@ export function ElegirOpciones({ producto, onCerrar, onAgregar }: {
   const completos = producto.grupos.every((g) => (elegidas[g.id]?.length ?? 0) >= g.minimo);
   const seleccion: OpcionCarrito[] = producto.grupos.flatMap((g) =>
     g.opciones.filter((o) => elegidas[g.id]?.includes(o.id)).map((o) => ({ id: o.id, grupo: g.nombre, nombre: o.nombre, extra: Number(o.precio_extra) })));
-  const total = Number(producto.precio) + seleccion.reduce((s, o) => s + o.extra, 0);
+  const total = precioBase(producto) + seleccion.reduce((s, o) => s + o.extra, 0);
 
   return (
     <Hoja onCerrar={onCerrar} titulo={producto.nombre}>
