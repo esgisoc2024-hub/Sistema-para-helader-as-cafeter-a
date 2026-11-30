@@ -2,9 +2,10 @@
 // Portada del local: foto o video corto que se ve arriba de la carta.
 import { useRef, useState } from "react";
 import { subirPortada } from "@/lib/imagenes";
+import { infoRubro } from "@/lib/rubros";
 
-export function SubirPortada({ negocioId, url, tipo, onCambio }: {
-  negocioId: string; url: string | null; tipo: "imagen" | "video" | null;
+export function SubirPortada({ negocioId, rubro, url, tipo, onCambio }: {
+  negocioId: string; rubro: string; url: string | null; tipo: "imagen" | "video" | null;
   onCambio: (p: { url: string | null; tipo: "imagen" | "video" | null }) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -36,7 +37,7 @@ export function SubirPortada({ negocioId, url, tipo, onCambio }: {
         )}
         {!url && (
           <p className="grid h-full place-items-center px-6 text-center text-sm text-suave">
-            Una foto de tu mejor helado o un video de 5 a 10 segundos sirviendo una copa.
+            {infoRubro(rubro).portada}
           </p>
         )}
       </div>

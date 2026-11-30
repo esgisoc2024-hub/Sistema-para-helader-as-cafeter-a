@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { mensajeError, precio } from "@/lib/formato";
+import { infoRubro } from "@/lib/rubros";
 
 type Estado = "prueba" | "activo" | "suspendido";
 interface Local {
-  id: string; nombre: string; estado: Estado; plan: "basico" | "premium"; plan_solicitado: "basico" | "premium" | null; telefono: string | null; alta: string; logo_url: string | null;
+  id: string; nombre: string; estado: Estado; plan: "basico" | "premium"; plan_solicitado: "basico" | "premium" | null; telefono: string | null; rubro: string | null; alta: string; logo_url: string | null;
   duenio: string | null; email: string | null; equipo: number; mesas: number; productos: number;
   pedidos_7d: number; pedidos_30d: number; ventas_30d: number; ultimo_pedido: string | null;
   contacto: string | null; pagado_hasta: string | null; notas: string | null;
@@ -119,6 +120,7 @@ export default function Admin() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-extrabold">{l.nombre}</p>
                   <p className="truncate text-sm text-suave">{l.duenio ?? "Sin dueño"}{l.email && ` · ${l.email}`}</p>
+                  <p className="truncate text-sm text-suave">{infoRubro(l.rubro).emoji} {infoRubro(l.rubro).nombre}</p>
                   {l.telefono && <p className="truncate text-sm text-suave">WhatsApp: {l.telefono}</p>}
                   {l.plan_solicitado === "premium" && l.plan !== "premium" && (
                     <p className="mt-1 inline-block rounded-full bg-limon/30 px-2 py-0.5 text-xs font-extrabold">Pidió Premium al registrarse</p>
