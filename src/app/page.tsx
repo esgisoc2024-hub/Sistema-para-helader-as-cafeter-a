@@ -7,6 +7,7 @@ import { Movimiento } from "@/components/Movimiento";
 import { Recorrido, type Momento } from "@/components/Recorrido";
 import { VideoPresentacion } from "@/components/VideoPresentacion";
 import { ImpresoraComandas } from "@/components/ImpresoraComandas";
+import { TituloCristal } from "@/components/TituloCristal";
 import { precio } from "@/lib/formato";
 import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
 // Fotos propias del cliente
@@ -21,7 +22,7 @@ import conoChocolate from "../../public/inicio/cono-chocolate.webp";
 import cafeBiscotti from "../../public/inicio/cafe-biscotti.webp";
 import barraCafe from "../../public/inicio/barra-cafe.webp";
 import salonCafe from "../../public/inicio/salon-cafe.webp";
-import baristas from "../../public/inicio/baristas.webp";
+import vitrina from "../../public/inicio/vitrina-helado.webp";
 
 // Mesa 1 de "Heladería Demo": carta de prueba en modo demo (no crea pedidos reales).
 const DEMO = "/m/e6b698b6ab?demo=1";
@@ -89,7 +90,7 @@ const PREGUNTAS = [
   { p: "¿Hay permanencia?", r: "No. Se paga mes a mes y lo das de baja cuando quieras desde Mercado Pago." },
 ];
 
-const CREDITOS = ["Kris Tian", "Di Bella Coffee", "Vanessa", "carlos lugo", "Dimitar Krastev", "Alexis Rodriguez", "Sadia Alam", "Jonathan Borba", "Petr Sevcovic"];
+const CREDITOS = ["Haberdoedas", "Di Bella Coffee", "Vanessa", "carlos lugo", "Dimitar Krastev", "Alexis Rodriguez", "Sadia Alam", "Jonathan Borba", "Petr Sevcovic"];
 
 export default async function Inicio() {
   const config = await leerConfig();
@@ -120,8 +121,11 @@ export default async function Inicio() {
             <div className="lp-entrada">
               <p className="lp-sobre">Pedidos en mesa · Heladerías y cafeterías</p>
               <h1 className="lp-titulo mt-5 text-[2.9rem] leading-[1.02] sm:text-6xl md:text-[4.4rem]">
-                Que nadie en tu salón <em>espere</em> de más.
+                <TituloCristal texto="Que nadie en tu salón espere de más.">
+                  Que nadie en tu salón <em>espere</em> de más.
+                </TituloCristal>
               </h1>
+              <p aria-hidden className="lp-mano mt-2 text-xl text-[var(--lp-terracota)]">tocá el título ↑</p>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-[var(--lp-suave)]">
                 Tus clientes piden desde la mesa con un QR. La comanda llega a la barra con su campanita, y si una mesa llama al mozo, lo ven al instante.
               </p>
@@ -138,12 +142,21 @@ export default async function Inicio() {
 
             <div className="lp-entrada relative mx-auto w-full max-w-[460px]" style={{ animationDelay: "0.15s" }}>
               <figure className="lp-foto-portada">
-                <Image src={baristas} alt="Dos baristas trabajando detrás de la barra de un café" priority sizes="(min-width: 768px) 460px, 92vw"
+                <Image src={vitrina} alt="Helado artesanal de limón en la vitrina de una heladería, con su cartelito" priority sizes="(min-width: 768px) 460px, 92vw"
                   className="lp-respira-lento h-full w-full object-cover" />
               </figure>
+              {/* Sello redondo con texto que gira */}
+              <svg aria-hidden className="lp-sello-giro" viewBox="0 0 120 120">
+                <defs><path id="lp-circulo" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs>
+                <circle cx="60" cy="60" r="58" className="lp-sello-fondo" />
+                <g className="lp-sello-texto">
+                  <text><textPath href="#lp-circulo" textLength="284" lengthAdjust="spacing">{`${config.dias_prueba} días gratis · sin tarjeta · `}</textPath></text>
+                </g>
+                <text x="60" y="68" textAnchor="middle" className="lp-sello-centro">🍦</text>
+              </svg>
               {/* Impresora de comandas apoyada en el borde de la foto: el papel sale por la ranura */}
               <ImpresoraComandas className="lp-impresora" />
-              <p className="lp-pie-foto">La barra, en tiempo real.</p>
+              <p className="lp-pie-foto">En tiempo real.</p>
             </div>
           </div>
         </section>
