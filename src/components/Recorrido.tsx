@@ -49,7 +49,7 @@ export function Recorrido({ momentos }: { momentos: Momento[] }) {
 
         <div className="relative z-10 mx-auto grid h-full max-w-6xl items-center gap-8 px-4 md:grid-cols-[1fr_auto_1fr]">
           <div key={m.titulo} className="lp-recorrido-texto">
-            <p className="lp-sobre text-[var(--lp-laton)]">{String(paso + 1).padStart(2, "0")} — {m.sobre}</p>
+            <p className="lp-sobre text-[var(--lp-laton)]">Paso {paso + 1} de {momentos.length}: {m.sobre.toLowerCase()}</p>
             <h3 className="lp-titulo mt-3 text-4xl leading-tight text-white sm:text-5xl">{m.titulo}</h3>
             <p className="mt-4 max-w-sm text-lg leading-relaxed text-white/75">{m.texto}</p>
           </div>
