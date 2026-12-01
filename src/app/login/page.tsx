@@ -8,6 +8,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { mensajeError } from "@/lib/formato";
 import { emailEquipo } from "@/lib/equipo";
+import { urlPublica } from "@/lib/url";
 
 // Cuentas de demostración (local "Heladería Desire"): para mostrar cómo ve el sistema cada puesto.
 const DEMO_CODIGO = "721F26";
@@ -47,7 +48,7 @@ function Formulario() {
   async function pedirEnlace(e: React.FormEvent) {
     e.preventDefault();
     setError(""); setInfo(""); setCargando(true);
-    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/restablecer` });
+    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${urlPublica()}/restablecer` });
     setCargando(false);
     // Mismo mensaje exista o no la cuenta, para no revelar qué emails están registrados.
     if (error && !/rate|seconds/i.test(error.message)) return setError(mensajeError(error));
