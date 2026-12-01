@@ -13,6 +13,7 @@ import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
 import { LISTA_RUBROS, RUBROS, esRubro, type Rubro } from "@/lib/rubros";
 import gelateria from "../../../public/inicio/gelateria.webp";
 import { urlPublica } from "@/lib/url";
+import { INSTAGRAM, medir } from "@/lib/medicion";
 
 type Plan = "basico" | "premium";
 const PLANES: Record<Plan, { nombre: string; para: string; incluye: string[] }> = {
@@ -59,11 +60,13 @@ function Formulario() {
       options: { emailRedirectTo: `${urlPublica()}/bienvenida`, data: datos },
     });
     if (error) { setEnviando(false); return setError(mensajeError(error)); }
+    medir("sign_up", { method: "email", plan, rubro });
     if (!data.session) { setEnviando(false); return setConfirmar(true); } // hay que confirmar el email primero
     const r = await sb.rpc("crear_negocio", {
       p_nombre: datos.negocio, p_mi_nombre: datos.nombre, p_con_demo: conDemo, p_telefono: datos.telefono, p_plan_solicitado: plan, p_rubro: rubro,
     });
     if (r.error) { setEnviando(false); return setError(mensajeError(r.error)); }
+    medir("trial_iniciado", { plan, rubro });
     router.replace("/panel");
   }
 
@@ -112,6 +115,10 @@ function Formulario() {
               Al tocarlo, tu local <b className="text-[var(--lp-espresso)]">{local}</b> queda listo.
             </p>
             <p className="mt-6 text-sm text-[var(--lp-suave)]">¿No llegó? Mirá en spam o promociones.</p>
+            <p className="mt-8 text-sm text-[var(--lp-suave)]">
+              Mientras tanto, mirá cómo lo usan otros locales en{" "}
+              <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="font-bold text-[var(--lp-espresso)] underline">nuestro Instagram</a>.
+            </p>
           </div>
         ) : (
           <form onSubmit={crear} className="w-full max-w-md">
