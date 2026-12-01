@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { precio } from "@/lib/formato";
 import { usePanel } from "@/components/PanelContexto";
+import { DatosPago } from "@/components/DatosPago";
 import { INCLUYE, NOMBRE_PLAN, diasTexto, fechaLarga, type MiSuscripcion, type Plan } from "@/lib/suscripcion";
 
 const ERRORES: Record<string, string> = {
@@ -20,7 +21,7 @@ export default function PaginaSuscripcion() {
 }
 
 function MiPlan() {
-  const { usuario, suscripcion: s, recargarSuscripcion } = usePanel();
+  const { usuario, negocio, suscripcion: s, recargarSuscripcion } = usePanel();
   const params = useSearchParams();
   const volvio = params.get("mp") === "volvio";
   const [elegido, setElegido] = useState<Plan | null>(null);
@@ -83,6 +84,7 @@ function MiPlan() {
           <p className="mt-1 text-suave">Tu plan está al día. Para cambiarlo, escribinos.</p>
         </section>
       )}
+      {activoManual && <DatosPago negocio={negocio.nombre} plan={NOMBRE_PLAN[s.plan]} monto={s.precios[s.plan]} />}
 
       {!activoMp && !activoManual && s.situacion !== "suspendido" && (
         <>
@@ -112,6 +114,7 @@ function MiPlan() {
               {enviando ? "Abriendo Mercado Pago…" : `Suscribirme al plan ${elegido ? NOMBRE_PLAN[elegido] : ""} con Mercado Pago`}
             </button>
           </section>
+          <DatosPago negocio={negocio.nombre} plan={NOMBRE_PLAN[elegido ?? s.plan]} monto={s.precios[elegido ?? s.plan]} />
         </>
       )}
     </div>
