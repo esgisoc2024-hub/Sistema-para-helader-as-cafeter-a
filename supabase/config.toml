@@ -8,3 +8,7 @@ verify_jwt = false
 # La llama el cron diario con el header x-avisos-secreto.
 [functions.avisos]
 verify_jwt = false
+
+# La llama Supabase Auth (Send Email Hook) con su propia firma: la función la verifica con SEND_EMAIL_HOOK_SECRET.
+[functions.correo-auth]
+verify_jwt = false

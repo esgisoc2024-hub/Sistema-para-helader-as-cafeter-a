@@ -5,6 +5,11 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { mensajeError, precio } from "@/lib/formato";
 import { infoRubro } from "@/lib/rubros";
+import { CorreosAdmin } from "@/components/CorreosAdmin";
+import {
+  Activity, AlarmClock, Ban, Building2, CircleOff, CreditCard, LayoutGrid, LogOut, Mail, Settings, type LucideIcon,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
 
 type Estado = "prueba" | "activo" | "suspendido";
 interface Local {
@@ -23,6 +28,10 @@ const ESTADOS: Record<Estado, { texto: string; clase: string }> = {
   suspendido: { texto: "Suspendido", clase: "bg-frutilla text-white" },
 };
 const FILTROS = { todos: "Todos", uso: "Lo usan", sinuso: "Sin uso", prueba: "Prueba por vencer", vencidos: "Pago vencido", suspendidos: "Suspendidos" } as const;
+const ICONO_FILTRO: Record<keyof typeof FILTROS, LucideIcon> = {
+  todos: LayoutGrid, uso: Activity, sinuso: CircleOff, prueba: AlarmClock, vencidos: CreditCard, suspendidos: Ban,
+};
+type Vista = "locales" | "ajustes" | "correos";
 type Filtro = keyof typeof FILTROS;
 
 const dias = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
@@ -57,6 +66,8 @@ export default function Admin() {
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [busqueda, setBusqueda] = useState("");
   const [editando, setEditando] = useState<Local | null>(null);
+  const [vista, setVista] = useState<Vista>("locales");
+  const router = useRouter();
 
   const cargar = useCallback(async () => {
     const { data, error } = await supabase().rpc("admin_locales");
@@ -89,24 +100,72 @@ export default function Admin() {
       || (filtro === "prueba" && pruebaPorVencer(l)) || (filtro === "vencidos" && vencido(l)) || (filtro === "suspendidos" && l.estado === "suspendido"))
     && (!b || `${l.nombre} ${l.duenio ?? ""} ${l.email ?? ""}`.toLowerCase().includes(b)));
 
-  return (
-    <main className="tema-saas min-h-dvh"><div className="mx-auto max-w-5xl px-4 py-6">
-      <div className="flex flex-wrap items-baseline gap-3">
-        <h1 className="font-titulo text-3xl">Mis locales</h1>
-        <span className="text-sm text-suave">Solo vos ves esta pantalla</span>
-        <Link href="/panel" className="ml-auto text-sm text-suave underline">Ir a mi panel</Link>
-      </div>
+  const opcion = (activo: boolean, Icono: LucideIcon, texto: string, accion: () => void, extra?: React.ReactNode) => (
+    <li>
+      <button type="button" onClick={accion} aria-current={activo ? "page" : undefined}
+        className={`flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-sm font-bold transition ${
+          activo ? "bg-rubor text-frutilla-osc" : "text-suave hover:bg-crema hover:text-tinta"}`}>
+        <Icono aria-hidden size={18} className="shrink-0" />
+        <span className="flex-1">{texto}</span>{extra}
+      </button>
+    </li>
+  );
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {(Object.keys(FILTROS) as Filtro[]).map((f) => (
-          <button key={f} onClick={() => setFiltro(f)} aria-pressed={filtro === f}
-            className={`rounded-full px-4 py-2 text-sm font-extrabold transition ${filtro === f ? "bg-choco text-white" : "bg-papel/85 text-tinta"}`}>
-            {FILTROS[f]} <span className={filtro === f ? "opacity-80" : "text-suave"}>{cuenta[f]}</span>
-          </button>
-        ))}
+  return (
+    <main className="tema-saas min-h-dvh md:grid md:grid-cols-[250px_1fr]">
+      {/* Menú de la administración de Mesa Match */}
+      <aside className="border-b border-borde bg-papel md:sticky md:top-0 md:h-dvh md:border-b-0 md:border-r">
+        <nav aria-label="Administración de Mesa Match" className="flex h-full flex-col">
+          <div className="flex items-center gap-3 border-b border-borde px-4 py-4">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-choco font-titulo text-lg text-white">M</span>
+            <div className="min-w-0">
+              <p className="font-titulo text-base leading-tight">Mesa Match</p>
+              <p className="text-xs text-suave">Administración · solo vos</p>
+            </div>
+          </div>
+          <div className="flex-1 space-y-4 overflow-y-auto px-3 py-3">
+            <div>
+              <p className="px-3 pb-1 text-xs font-bold text-suave">Locales</p>
+              <ul className="space-y-0.5">
+                {(Object.keys(FILTROS) as Filtro[]).map((f) => opcion(vista === "locales" && filtro === f, ICONO_FILTRO[f], FILTROS[f],
+                  () => { setVista("locales"); setFiltro(f); },
+                  <span className="text-xs tabular-nums opacity-70">{cuenta[f]}</span>))}
+              </ul>
+            </div>
+            <div>
+              <p className="px-3 pb-1 text-xs font-bold text-suave">Plataforma</p>
+              <ul className="space-y-0.5">
+                {opcion(vista === "ajustes", Settings, "Prueba, precios y avisos", () => setVista("ajustes"))}
+                {opcion(vista === "correos", Mail, "Correos", () => setVista("correos"))}
+              </ul>
+            </div>
+          </div>
+          <div className="space-y-1 border-t border-borde px-3 py-3">
+            <Link href="/panel" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold text-suave hover:bg-crema hover:text-tinta">
+              <Building2 aria-hidden size={18} /> Ir a mi panel
+            </Link>
+            <button onClick={async () => { await supabase().auth.signOut(); router.replace("/login"); }}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-bold text-suave hover:bg-crema hover:text-tinta">
+              <LogOut aria-hidden size={18} /> Salir
+            </button>
+          </div>
+        </nav>
+      </aside>
+
+      <div className="min-w-0 px-4 py-6 md:px-8">
+      {vista === "ajustes" && (
+        <div className="max-w-3xl">
+          <h1 className="font-titulo text-3xl">Prueba, precios y avisos</h1>
+          <AjustesPrueba siempreAbierto />
+        </div>
+      )}
+      {vista === "correos" && <CorreosAdmin />}
+      {vista === "locales" && (<>
+      <div className="flex flex-wrap items-baseline gap-3">
+        <h1 className="font-titulo text-3xl">{filtro === "todos" ? "Mis locales" : FILTROS[filtro]}</h1>
+        <span className="text-sm text-suave">{visibles.length} {visibles.length === 1 ? "local" : "locales"}</span>
       </div>
-      <AjustesPrueba />
-      <input className="campo mt-3" placeholder="Buscar por local, dueño o email" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+      <input className="campo mt-4" placeholder="Buscar por local, dueño o email" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
 
       <ul className="mt-4 grid gap-3 md:grid-cols-2">
         {visibles.map((l) => (
@@ -155,9 +214,11 @@ export default function Admin() {
         ))}
       </ul>
       {visibles.length === 0 && <p className="tarjeta mt-4 p-6 text-center text-suave">No hay locales en esta vista.</p>}
+      </>)}
 
       {editando && <Editar local={editando} onCerrar={() => setEditando(null)} onGuardado={() => { setEditando(null); cargar(); }} />}
-    </div></main>
+      </div>
+    </main>
   );
 }
 
@@ -262,8 +323,8 @@ function Editar({ local, onCerrar, onGuardado }: { local: Local; onCerrar: () =>
 }
 
 // Ajustes de la prueba gratis y los planes: valen para los locales que se registren desde ahora.
-function AjustesPrueba() {
-  const [abierto, setAbierto] = useState(false);
+function AjustesPrueba({ siempreAbierto = false }: { siempreAbierto?: boolean }) {
+  const [abierto, setAbierto] = useState(siempreAbierto);
   const [c, setC] = useState<Config | null>(null);
   const [mensaje, setMensaje] = useState("");
   const [guardando, setGuardando] = useState(false);
