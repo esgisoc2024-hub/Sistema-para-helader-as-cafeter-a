@@ -8,6 +8,7 @@ import { usePanel } from "@/components/PanelContexto";
 import { Apariencia } from "@/components/Apariencia";
 import { Equipo } from "@/components/Equipo";
 import type { Mesa, Usuario } from "@/lib/tipos";
+import { urlPublica } from "@/lib/url";
 
 
 export default function Local() {
@@ -26,7 +27,7 @@ export default function Local() {
     ]);
     const lista = (m.data ?? []) as Mesa[];
     setMesas(lista); setEquipo(u.data ?? []);
-    const base = window.location.origin;
+    const base = urlPublica();
     const pares = await Promise.all(lista.map(async (x) =>
       [x.id, await QRCode.toDataURL(`${base}/m/${x.codigo}`, { margin: 1, width: 360, color: { dark: "#2b1d16" } })] as const));
     setQrs(Object.fromEntries(pares));

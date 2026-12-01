@@ -12,6 +12,7 @@ import { mensajeError, precio } from "@/lib/formato";
 import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
 import { LISTA_RUBROS, RUBROS, esRubro, type Rubro } from "@/lib/rubros";
 import gelateria from "../../../public/inicio/gelateria.webp";
+import { urlPublica } from "@/lib/url";
 
 type Plan = "basico" | "premium";
 const PLANES: Record<Plan, { nombre: string; para: string; incluye: string[] }> = {
@@ -55,7 +56,7 @@ function Formulario() {
     const datos = { nombre: nombre.trim(), negocio: local.trim(), telefono: telefono.trim(), plan, con_demo: conDemo, rubro };
     const { data, error } = await sb.auth.signUp({
       email: email.trim(), password: clave,
-      options: { emailRedirectTo: `${window.location.origin}/bienvenida`, data: datos },
+      options: { emailRedirectTo: `${urlPublica()}/bienvenida`, data: datos },
     });
     if (error) { setEnviando(false); return setError(mensajeError(error)); }
     if (!data.session) { setEnviando(false); return setConfirmar(true); } // hay que confirmar el email primero
