@@ -8,6 +8,7 @@ import { TituloCristal } from "@/components/TituloCristal";
 import { OrbitaRubros, type Rubro } from "@/components/OrbitaRubros";
 import { RielComandas } from "@/components/RielComandas";
 import { precio } from "@/lib/formato";
+import { INSTAGRAM } from "@/lib/medicion";
 import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
 // Fotos de Unsplash (licencia Unsplash: uso comercial libre). Créditos en el pie y en docs/creditos-fotos.md
 import latte from "../../public/inicio/latte-barista.webp";
@@ -330,6 +331,7 @@ export default async function Inicio() {
           <span className="ml-auto flex gap-5">
             <Link href="/login" className="hover:text-white">Ingresar</Link>
             <Link href="/registro" className="hover:text-white">Crear mi local</Link>
+            <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
           </span>
           <p className="w-full text-xs text-white/35">Fotos: {CREDITOS.join(", ")} en Unsplash.</p>
         </div>
