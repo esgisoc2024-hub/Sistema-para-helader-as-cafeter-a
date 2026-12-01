@@ -60,6 +60,11 @@ function Formulario() {
       options: { emailRedirectTo: `${urlPublica()}/bienvenida`, data: datos },
     });
     if (error) { setEnviando(false); return setError(mensajeError(error)); }
+    // Email que ya tiene cuenta: Supabase no manda ningún correo (para no revelar quién está registrado).
+    if (!data.session && data.user && (data.user.identities?.length ?? 0) === 0) {
+      setEnviando(false);
+      return setError("Ese email ya tiene una cuenta en Mesa Match. Ingresá con tu contraseña o, si no te la acordás, tocá “Olvidé mi contraseña” en el ingreso.");
+    }
     medir("sign_up", { method: "email", plan, rubro });
     if (!data.session) { setEnviando(false); return setConfirmar(true); } // hay que confirmar el email primero
     const r = await sb.rpc("crear_negocio", {
@@ -165,7 +170,8 @@ function Formulario() {
               <span>Cargar una carta de ejemplo{rubro ? ` de ${RUBROS[rubro].nombre.toLowerCase()}` : ""} y 8 mesas para probar ya (después la editás o la borrás).</span>
             </label>
 
-            {error && <p role="alert" className="mt-4 rounded-xl bg-[#f6e3dc] px-4 py-3 text-sm text-[var(--lp-terracota)]">{error}</p>}
+            {error && <p role="alert" className="mt-4 rounded-xl bg-[#f6e3dc] px-4 py-3 text-sm text-[var(--lp-terracota)]">{error}
+              {error.includes("ya tiene una cuenta") && <Link href="/login" className="mt-1 block font-bold underline">Ir al ingreso</Link>}</p>}
             <button className="lp-btn lp-btn-oscuro mt-6 w-full" disabled={enviando}>{enviando ? "Creando tu cuenta…" : "Crear mi cuenta gratis"}</button>
             <p className="mt-5 text-center text-sm text-[var(--lp-suave)]">
               ¿Ya tenés cuenta? <Link href="/login" className="font-bold text-[var(--lp-espresso)] underline">Ingresar</Link>
