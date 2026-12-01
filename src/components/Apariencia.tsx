@@ -8,27 +8,29 @@ import { mensajeError, precio } from "@/lib/formato";
 import { SubirImagen } from "./SubirImagen";
 import { SubirPortada } from "./SubirPortada";
 import type { Negocio } from "@/lib/tipos";
+import { LISTA_RUBROS, RUBROS, infoRubro } from "@/lib/rubros";
 
 export function Apariencia({ negocio }: { negocio: Negocio }) {
   const [nombre, setNombre] = useState(negocio.nombre);
   const [logo, setLogo] = useState<string | null>(negocio.logo_url);
   const [color, setColor] = useState(negocio.color || "#c8203f");
+  const [rubro, setRubro] = useState(negocio.rubro || "heladeria");
   const [portada, setPortada] = useState({ url: negocio.portada_url, tipo: negocio.portada_tipo });
-  const [guardado, setGuardado] = useState({ nombre: negocio.nombre, logo: negocio.logo_url, color: negocio.color, portada: negocio.portada_url });
+  const [guardado, setGuardado] = useState({ nombre: negocio.nombre, logo: negocio.logo_url, color: negocio.color, portada: negocio.portada_url, rubro: negocio.rubro || "heladeria" });
   const [estado, setEstado] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
   const [guardando, setGuardando] = useState(false);
 
-  const cambios = nombre.trim() !== guardado.nombre || logo !== guardado.logo || color !== guardado.color || portada.url !== guardado.portada;
+  const cambios = nombre.trim() !== guardado.nombre || logo !== guardado.logo || color !== guardado.color || portada.url !== guardado.portada || rubro !== guardado.rubro;
   const claro = contrasteConBlanco(color) < 3.5;
 
   async function guardar() {
     setGuardando(true); setEstado(null);
-    const { error } = await supabase().from("negocios").update({ nombre: nombre.trim(), logo_url: logo, color, portada_url: portada.url, portada_tipo: portada.tipo }).eq("id", negocio.id);
+    const { error } = await supabase().from("negocios").update({ nombre: nombre.trim(), logo_url: logo, color, portada_url: portada.url, portada_tipo: portada.tipo, rubro }).eq("id", negocio.id);
     setGuardando(false);
     if (error) return setEstado({ tipo: "error", texto: mensajeError(error) });
     if (guardado.logo && guardado.logo !== logo) borrarImagen(guardado.logo); // limpia el logo anterior
     if (guardado.portada && guardado.portada !== portada.url) borrarImagen(guardado.portada);
-    setGuardado({ nombre: nombre.trim(), logo, color, portada: portada.url });
+    setGuardado({ nombre: nombre.trim(), logo, color, portada: portada.url, rubro });
     setEstado({ tipo: "ok", texto: "Listo. Los clientes ya ven los cambios en la carta." });
   }
 
@@ -44,7 +46,15 @@ export function Apariencia({ negocio }: { negocio: Negocio }) {
             <input id="ap-nombre" className="campo" maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </div>
 
-          <SubirPortada negocioId={negocio.id} url={portada.url} tipo={portada.tipo} onCambio={setPortada} />
+          <div>
+            <label className="etiqueta" htmlFor="ap-rubro">Rubro</label>
+            <select id="ap-rubro" className="campo" value={rubro} onChange={(e) => setRubro(e.target.value)}>
+              {LISTA_RUBROS.map((r) => <option key={r} value={r}>{RUBROS[r].emoji} {RUBROS[r].nombre}</option>)}
+            </select>
+            <p className="mt-1 text-xs text-suave">Cambia algunos textos del panel. Tu carta queda como está.</p>
+          </div>
+
+          <SubirPortada negocioId={negocio.id} rubro={rubro} url={portada.url} tipo={portada.tipo} onCambio={setPortada} />
 
           <SubirImagen negocioId={negocio.id} tipo="logo" url={logo} onCambio={setLogo} etiqueta="Logo (cuadrado se ve mejor)" />
 
@@ -79,8 +89,8 @@ export function Apariencia({ negocio }: { negocio: Negocio }) {
           </div>
           <div className="tarjeta mt-3 flex items-center gap-2 p-3">
             <div className="flex-1">
-              <p className="text-sm font-semibold">Vasito 1/4 kg</p>
-              <p className="text-sm font-semibold text-frutilla">{precio(6000)}</p>
+              <p className="text-sm font-semibold">{infoRubro(rubro).ejemplo.nombre}</p>
+              <p className="text-sm font-semibold text-frutilla">{precio(infoRubro(rubro).ejemplo.precio)}</p>
             </div>
             <span className="grid h-8 w-8 place-items-center rounded-full bg-frutilla text-white">+</span>
           </div>

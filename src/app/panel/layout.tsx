@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
-  BookOpen, ChartColumn, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
+  BookOpen, ChartColumn, ChefHat, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
   Receipt, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
   Tag,
 } from "lucide-react";
@@ -15,6 +15,7 @@ import { Fondo } from "@/components/Fondo";
 import { AvisosSalon } from "@/components/AvisosSalon";
 import type { Negocio, Rol, Usuario } from "@/lib/tipos";
 import { diasTexto, fechaLarga, type MiSuscripcion } from "@/lib/suscripcion";
+import { infoRubro } from "@/lib/rubros";
 
 // Pantallas del mostrador: mantienen el estilo de la marca (también cuando las abre el dueño).
 const MOSTRADOR = ["/panel/mostrador", "/panel/barra", "/panel/mesas"];
@@ -114,7 +115,10 @@ function PanelMostrador({ negocio, rol, suscripcion, onSalir, children }: {
   negocio: Negocio; rol: Rol; suscripcion: MiSuscripcion | null; onSalir: () => void; children: React.ReactNode;
 }) {
   const ruta = usePathname();
-  const menu = MENU_MOSTRADOR.filter((m) => m.roles.includes(rol));
+  // La pantalla de comandas se llama "Barra" o "Cocina" según el rubro.
+  const sector = infoRubro(negocio.rubro).sector;
+  const menu = MENU_MOSTRADOR.filter((m) => m.roles.includes(rol))
+    .map((m) => (m.href === "/panel/barra" ? { ...m, texto: sector } : m));
   return (
     <div className="min-h-dvh">
       <Fondo url={negocio.portada_url} tipo={negocio.portada_tipo} />
@@ -208,7 +212,8 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto px-3 py-3">
-        <Grupo titulo="Operación">{OPERACION.map((i) => enlace(i))}</Grupo>
+        <Grupo titulo="Operación">{OPERACION.map((i) => enlace(i.href === "/panel/barra" && infoRubro(negocio.rubro).sector === "Cocina"
+          ? { ...i, texto: "Cocina", icono: ChefHat } : i))}</Grupo>
         <Grupo titulo="Mi local">{MI_LOCAL.map((i) => enlace(i))}</Grupo>
         <Grupo titulo="Administración" marca={premium ? undefined : "Premium"}>{ADMINISTRACION.map((i) => enlace(i, !premium))}</Grupo>
       </div>

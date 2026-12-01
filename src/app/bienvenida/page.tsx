@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { mensajeError } from "@/lib/formato";
+import { LISTA_RUBROS, RUBROS, esRubro, type Rubro } from "@/lib/rubros";
 
 export default function Bienvenida() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function Bienvenida() {
   const [negocio, setNegocio] = useState("");
   const [codigo, setCodigo] = useState("");
   const [conDemo, setConDemo] = useState(true);
+  const [rubro, setRubro] = useState<Rubro>("heladeria");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const [preparando, setPreparando] = useState(true);
@@ -23,14 +25,14 @@ export default function Bienvenida() {
     (async () => {
       const sb = supabase();
       const { data } = await sb.auth.getUser();
-      const m = (data.user?.user_metadata ?? {}) as { nombre?: string; negocio?: string; telefono?: string; plan?: string; con_demo?: boolean };
+      const m = (data.user?.user_metadata ?? {}) as { nombre?: string; negocio?: string; telefono?: string; plan?: string; con_demo?: boolean; rubro?: string };
       if (!data.user) { router.replace("/login"); return; }
       if (m.negocio && m.nombre) {
         const { error } = await sb.rpc("crear_negocio", {
-          p_nombre: m.negocio, p_mi_nombre: m.nombre, p_con_demo: m.con_demo !== false, p_telefono: m.telefono ?? null, p_plan_solicitado: m.plan ?? null,
+          p_nombre: m.negocio, p_mi_nombre: m.nombre, p_con_demo: m.con_demo !== false, p_telefono: m.telefono ?? null, p_plan_solicitado: m.plan ?? null, p_rubro: m.rubro ?? null,
         });
         if (!error || error.message.includes("ya_tiene_negocio")) { window.location.href = "/panel"; return; }
-        setMiNombre(m.nombre); setNegocio(m.negocio);
+        setMiNombre(m.nombre); setNegocio(m.negocio); if (esRubro(m.rubro)) setRubro(m.rubro);
         setError(mensajeError(error));
       }
       setPreparando(false);
@@ -42,7 +44,7 @@ export default function Bienvenida() {
     setError(""); setCargando(true);
     const sb = supabase();
     const { error } = modo === "crear"
-      ? await sb.rpc("crear_negocio", { p_nombre: negocio, p_mi_nombre: miNombre, p_con_demo: conDemo })
+      ? await sb.rpc("crear_negocio", { p_nombre: negocio, p_mi_nombre: miNombre, p_con_demo: conDemo, p_rubro: rubro })
       : await sb.rpc("unirse_a_negocio", { p_codigo: codigo, p_mi_nombre: miNombre });
     setCargando(false);
     if (error) return setError(mensajeError(error));
@@ -66,6 +68,10 @@ export default function Bienvenida() {
           <>
             <label className="etiqueta mt-3" htmlFor="negocio">Nombre del local</label>
             <input id="negocio" required maxLength={80} className="campo" value={negocio} onChange={(e) => setNegocio(e.target.value)} />
+            <label className="etiqueta mt-3" htmlFor="rubro">Tipo de local</label>
+            <select id="rubro" className="campo" value={rubro} onChange={(e) => setRubro(e.target.value as Rubro)}>
+              {LISTA_RUBROS.map((r) => <option key={r} value={r}>{RUBROS[r].emoji} {RUBROS[r].nombre}</option>)}
+            </select>
             <label className="mt-4 flex items-start gap-3 text-sm">
               <input type="checkbox" className="mt-1 h-4 w-4 accent-frutilla" checked={conDemo} onChange={(e) => setConDemo(e.target.checked)} />
               <span>Cargar una carta de ejemplo y 8 mesas para probar ya (después se edita o borra).</span>

@@ -1,5 +1,6 @@
 "use client";
-// Crear cuenta en un paso: datos del dueño y del local, con el plan elegido en la página de inicio (?plan=premium).
+// Crear cuenta en un paso: rubro, datos del dueño y del local, con el plan elegido en la página de inicio (?plan=premium).
+// El rubro (?rubro=pizzeria lo deja elegido) decide la carta de ejemplo y algunos textos del panel.
 // El plan pedido queda anotado para la administradora; Premium no se activa solo.
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import "@fontsource-variable/bricolage-grotesque/standard.css";
 import { supabase } from "@/lib/supabase";
 import { mensajeError, precio } from "@/lib/formato";
 import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
+import { LISTA_RUBROS, RUBROS, esRubro, type Rubro } from "@/lib/rubros";
 import gelateria from "../../../public/inicio/gelateria.webp";
 
 type Plan = "basico" | "premium";
@@ -28,6 +30,8 @@ function Formulario() {
   const router = useRouter();
   const params = useSearchParams();
   const [plan, setPlan] = useState<Plan>(params.get("plan") === "premium" ? "premium" : "basico");
+  const rubroLink = params.get("rubro");
+  const [rubro, setRubro] = useState<Rubro | null>(esRubro(rubroLink) ? rubroLink : null);
   const [nombre, setNombre] = useState("");
   const [local, setLocal] = useState("");
   const [telefono, setTelefono] = useState("");
@@ -44,9 +48,11 @@ function Formulario() {
   }, []);
 
   async function crear(e: React.FormEvent) {
-    e.preventDefault(); setError(""); setEnviando(true);
+    e.preventDefault(); setError("");
+    if (!rubro) return setError("Elegí qué tipo de local tenés.");
+    setEnviando(true);
     const sb = supabase();
-    const datos = { nombre: nombre.trim(), negocio: local.trim(), telefono: telefono.trim(), plan, con_demo: conDemo };
+    const datos = { nombre: nombre.trim(), negocio: local.trim(), telefono: telefono.trim(), plan, con_demo: conDemo, rubro };
     const { data, error } = await sb.auth.signUp({
       email: email.trim(), password: clave,
       options: { emailRedirectTo: `${window.location.origin}/bienvenida`, data: datos },
@@ -54,7 +60,7 @@ function Formulario() {
     if (error) { setEnviando(false); return setError(mensajeError(error)); }
     if (!data.session) { setEnviando(false); return setConfirmar(true); } // hay que confirmar el email primero
     const r = await sb.rpc("crear_negocio", {
-      p_nombre: datos.negocio, p_mi_nombre: datos.nombre, p_con_demo: conDemo, p_telefono: datos.telefono, p_plan_solicitado: plan,
+      p_nombre: datos.negocio, p_mi_nombre: datos.nombre, p_con_demo: conDemo, p_telefono: datos.telefono, p_plan_solicitado: plan, p_rubro: rubro,
     });
     if (r.error) { setEnviando(false); return setError(mensajeError(r.error)); }
     router.replace("/panel");
@@ -111,7 +117,23 @@ function Formulario() {
             <h1 className="lp-titulo text-4xl">Creá tu cuenta</h1>
             <p className="mt-2 text-[var(--lp-suave)]">Plan {p.nombre}. Lo podés cambiar cuando quieras.</p>
 
-            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+            <fieldset className="mt-7">
+              <legend className="mb-2 block text-sm font-bold">¿Qué tipo de local tenés?</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Rubro">
+                {LISTA_RUBROS.map((r) => (
+                  <button key={r} type="button" role="radio" aria-checked={rubro === r} onClick={() => { setRubro(r); setError(""); }}
+                    className={`flex flex-col items-center gap-1 rounded-2xl border px-2 py-3 text-sm font-bold transition ${rubro === r
+                      ? "border-[var(--lp-espresso)] bg-[var(--lp-espresso)] text-white"
+                      : "border-[var(--lp-lino)] bg-white/60 hover:border-[var(--lp-espresso)]"}`}>
+                    <span aria-hidden className="text-2xl leading-none">{RUBROS[r].emoji}</span>
+                    {RUBROS[r].nombre}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-[var(--lp-suave)]">Con esto armamos tu carta de ejemplo y adaptamos el panel. Lo podés cambiar después.</p>
+            </fieldset>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <Campo id="r-nombre" etiqueta="Tu nombre" valor={nombre} onCambio={setNombre} autoComplete="name" />
               <Campo id="r-local" etiqueta="Nombre del local" valor={local} onCambio={setLocal} autoComplete="organization" maxLength={60} />
               <Campo id="r-tel" etiqueta="WhatsApp" valor={telefono} onCambio={setTelefono} tipo="tel" autoComplete="tel" placeholder="11 5555-5555" />
@@ -132,7 +154,7 @@ function Formulario() {
 
             <label className="mt-5 flex items-start gap-3 text-sm">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--lp-terracota)]" checked={conDemo} onChange={(e) => setConDemo(e.target.checked)} />
-              <span>Cargar una carta de ejemplo y 8 mesas para probar ya (después la editás o la borrás).</span>
+              <span>Cargar una carta de ejemplo{rubro ? ` de ${RUBROS[rubro].nombre.toLowerCase()}` : ""} y 8 mesas para probar ya (después la editás o la borrás).</span>
             </label>
 
             {error && <p role="alert" className="mt-4 rounded-xl bg-[#f6e3dc] px-4 py-3 text-sm text-[var(--lp-terracota)]">{error}</p>}
