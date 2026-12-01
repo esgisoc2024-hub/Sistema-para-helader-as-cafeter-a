@@ -15,6 +15,7 @@ import { AvisosSalon } from "@/components/AvisosSalon";
 import type { Negocio, Rol, Usuario } from "@/lib/tipos";
 import { diasTexto, fechaLarga, type MiSuscripcion } from "@/lib/suscripcion";
 import { infoRubro } from "@/lib/rubros";
+import { usePendientes } from "@/lib/usePendientes";
 
 // Pantallas del mostrador: mantienen el estilo de la marca (también cuando las abre el dueño).
 const MOSTRADOR = ["/panel/mostrador", "/panel/barra", "/panel/mesas"];
@@ -118,6 +119,7 @@ function PanelMostrador({ negocio, rol, suscripcion, onSalir, children }: {
   const sector = infoRubro(negocio.rubro).sector;
   const menu = MENU_MOSTRADOR.filter((m) => m.roles.includes(rol))
     .map((m) => (m.href === "/panel/barra" ? { ...m, texto: sector } : m));
+  const pendientes = usePendientes(negocio.id);
   return (
     <div className="min-h-dvh">
       <Fondo url={negocio.portada_url} tipo={negocio.portada_tipo} />
@@ -129,8 +131,9 @@ function PanelMostrador({ negocio, rol, suscripcion, onSalir, children }: {
           <nav aria-label="Secciones" className="flex w-full flex-wrap gap-1.5 text-sm font-semibold md:w-auto md:flex-1">
             {menu.map((m) => (
               <Link key={m.href} href={m.href}
-                className={`rounded-full border px-3 py-1.5 ${ruta.startsWith(m.href) ? "border-choco bg-choco text-white" : "border-borde bg-papel text-tinta hover:bg-borde/50"}`}>
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 ${ruta.startsWith(m.href) ? "border-choco bg-choco text-white" : "border-borde bg-papel text-tinta hover:bg-borde/50"}`}>
                 {m.texto}
+                <AvisoMenu href={m.href} pendientes={pendientes} />
               </Link>
             ))}
           </nav>
@@ -176,6 +179,8 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
   const mostrador = MOSTRADOR.some((r) => ruta.startsWith(r));
   const premium = (suscripcion?.plan_vigente ?? negocio.plan) === "premium";
   const enPrueba = suscripcion?.situacion === "prueba" || (suscripcion?.situacion === "gracia" && negocio.estado === "prueba");
+  const pendientes = usePendientes(negocio.id);
+  const totalPendientes = pendientes.comandas + pendientes.llamando;
 
   const activo = (href: string) =>
     ruta.startsWith(href) || (ruta === "/panel/administracion" && href.endsWith("/resultado"));
@@ -190,6 +195,7 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
             on ? "bg-rubor text-frutilla-osc" : "text-suave hover:bg-crema hover:text-tinta"}`}>
           <Icono aria-hidden size={18} strokeWidth={2} className="shrink-0" />
           <span className="flex-1">{it.texto}</span>
+          <AvisoMenu href={it.href} pendientes={pendientes} />
           {bloqueado && <Lock aria-label="Disponible en Premium" size={14} className="text-suave/70" />}
         </Link>
       </li>
@@ -240,8 +246,14 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
 
       {/* Celular: barra superior con botón de menú */}
       <header className="tema-saas superficie no-imprimir sticky top-0 z-20 flex items-center gap-3 border-b border-borde px-4 py-3 lg:hidden">
-        <button aria-label="Abrir menú" aria-expanded={abierto} onClick={() => setAbierto(true)} className="grid h-9 w-9 place-items-center rounded-lg border border-borde">
+        <button aria-label="Abrir menú" aria-expanded={abierto} onClick={() => setAbierto(true)} className="relative grid h-9 w-9 place-items-center rounded-lg border border-borde">
           <Menu size={18} />
+          {totalPendientes > 0 && (
+            <span aria-label={`${totalPendientes} sin atender`}
+              className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-frutilla px-1 text-[11px] font-extrabold text-white ring-2 ring-white">
+              {totalPendientes}
+            </span>
+          )}
         </button>
         <p className="truncate font-titulo text-base">{negocio.nombre}</p>
       </header>
@@ -261,6 +273,35 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
         <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8">{children}</div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Cartelito al lado de un ítem del menú cuando hay algo esperando:
+ *  - Barra / Cocina: comandas que entraron y nadie empezó ("2 nuevas").
+ *  - Mesas: mesas que llaman al mozo o piden la cuenta ("1 llama").
+ */
+function AvisoMenu({ href, pendientes }: { href: string; pendientes: { comandas: number; llamando: number } }) {
+  let n = 0, texto = "", detalle = "";
+  if (href === "/panel/barra" && pendientes.comandas > 0) {
+    n = pendientes.comandas;
+    texto = n === 1 ? "1 nueva" : `${n} nuevas`;
+    detalle = n === 1 ? "1 comanda nueva sin empezar" : `${n} comandas nuevas sin empezar`;
+  } else if (href === "/panel/mesas" && pendientes.llamando > 0) {
+    n = pendientes.llamando;
+    texto = n === 1 ? "1 llama" : `${n} llaman`;
+    detalle = n === 1 ? "1 mesa llama al mozo" : `${n} mesas llaman al mozo`;
+  }
+  if (n === 0) return null;
+  return (
+    <span title={detalle} aria-label={detalle}
+      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-frutilla px-2 py-0.5 text-[11px] font-extrabold leading-4 text-white shadow-sm">
+      <span aria-hidden className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+      </span>
+      {texto}
+    </span>
   );
 }
 
