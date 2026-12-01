@@ -30,8 +30,16 @@ export async function leerPlantillas(admin: any): Promise<Record<string, TextoCo
   return Object.fromEntries(((data ?? []) as (TextoCorreo & { clave: string })[]).map((p) => [p.clave, p]));
 }
 
-/** Remitente de los correos: AVISOS_REMITENTE o, si no está, hola@mesamatch.com. */
-export const remitente = () => Deno.env.get("AVISOS_REMITENTE") || "Mesa Match <hola@mesamatch.com>";
+/**
+ * Remitente de los correos: AVISOS_REMITENTE si es válido y es de mesamatch.com (el dominio verificado en Resend);
+ * si no, "Mesa Match <hola@mesamatch.com>". Así un secreto mal escrito no deja a nadie sin su correo.
+ */
+const REMITENTE_BASE = "Mesa Match <hola@mesamatch.com>";
+export const remitente = () => {
+  const r = (Deno.env.get("AVISOS_REMITENTE") ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+  const valido = /^(?:[^<>@]+\s)?<[^\s<>@]+@mesamatch\.com>$|^[^\s<>@]+@mesamatch\.com$/i.test(r);
+  return valido ? r : REMITENTE_BASE;
+};
 
 export async function enviar(para: string, asunto: string, html: string, idempotencia?: string) {
   const clave = Deno.env.get("RESEND_API_KEY");
