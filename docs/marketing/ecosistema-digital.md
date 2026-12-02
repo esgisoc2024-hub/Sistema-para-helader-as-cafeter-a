@@ -138,3 +138,11 @@ Ideas de anuncios (Reels de 10–20 s):
 - La **política de privacidad** está en `mesamatch.com/privacidad` (enlazada en el pie y en el registro): usar esa URL
   donde Google Ads y Meta la pidan. Si se suma otra herramienta de medición, actualizarla.
 - Tag Manager no se carga cuando alguien entra directo a la carta de un local (`/m/…`): no medimos a los clientes de los locales.
+
+## Correo de contacto (hola@mesamatch.com)
+- **Enviar:** los correos del sistema salen por Resend (registros `send`, `rsend` y `resend._domainkey` en el DNS de Hostinger).
+- **Recibir:** lo que llega a `hola@mesamatch.com` se reenvía gratis a `agency.emuna@gmail.com` con Forward Email
+  (forwardemail.net). Está configurado sólo con DNS en Hostinger: MX `10 mx1.forwardemail.net` y `10 mx2.forwardemail.net`,
+  y el TXT `forward-email=hola:agency.emuna@gmail.com`. Para sumar otra dirección: `forward-email=hola:…,ventas:…`.
+- Ese TXT es público (cualquiera que consulte el DNS ve el Gmail de destino).
+- Para **responder como hola@mesamatch.com** desde Gmail hace falta un servidor de envío (SMTP), por ejemplo el de Resend.
