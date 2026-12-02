@@ -1,11 +1,16 @@
 "use client";
 // Carga Google Tag Manager y mide los clics a los botones importantes de todo el sitio
 // ("Crear mi local", "Probar la carta" e Instagram) sin tener que marcar cada botón.
+// No se carga si se entra directo a la carta de un local (/m/…): ahí están los clientes de los locales,
+// no los dueños a los que les hablamos, y no los medimos (lo dice la política de privacidad).
 import Script from "next/script";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { GTM_ID, medir } from "@/lib/medicion";
 
 export function Medicion() {
+  const ruta = usePathname();
+  const [cargar] = useState(() => !ruta.startsWith("/m/"));
   useEffect(() => {
     function alClic(e: MouseEvent) {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
@@ -21,7 +26,7 @@ export function Medicion() {
     return () => document.removeEventListener("click", alClic, { capture: true });
   }, []);
 
-  if (!GTM_ID) return null;
+  if (!GTM_ID || !cargar) return null;
   return (
     <>
       <Script id="gtm" strategy="afterInteractive">

@@ -332,6 +332,7 @@ export default async function Inicio() {
             <Link href="/login" className="hover:text-white">Ingresar</Link>
             <Link href="/registro" className="hover:text-white">Crear mi local</Link>
             <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
+            <Link href="/privacidad" className="hover:text-white">Privacidad</Link>
           </span>
           <p className="w-full text-xs text-white/35">Fotos: {CREDITOS.join(", ")} en Unsplash.</p>
         </div>

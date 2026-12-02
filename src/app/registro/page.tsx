@@ -167,6 +167,9 @@ function Formulario() {
 
             {error && <p role="alert" className="mt-4 rounded-xl bg-[#f6e3dc] px-4 py-3 text-sm text-[var(--lp-terracota)]">{error}</p>}
             <button className="lp-btn lp-btn-oscuro mt-6 w-full" disabled={enviando}>{enviando ? "Creando tu cuenta…" : "Crear mi cuenta gratis"}</button>
+            <p className="mt-3 text-center text-xs text-[var(--lp-suave)]">
+              Al crear la cuenta aceptás la <Link href="/privacidad" className="underline">política de privacidad</Link>.
+            </p>
             <p className="mt-5 text-center text-sm text-[var(--lp-suave)]">
               ¿Ya tenés cuenta? <Link href="/login" className="font-bold text-[var(--lp-espresso)] underline">Ingresar</Link>
             </p>

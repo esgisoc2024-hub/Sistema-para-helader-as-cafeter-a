@@ -135,5 +135,6 @@ Ideas de anuncios (Reels de 10–20 s):
 ## Pendiente / a tener en cuenta
 - Las cuentas (GA4, GTM, Google Ads, cuenta publicitaria y Pixel de Meta) tienen que crearse con la sesión de EMUNÁ:
   piden aceptar términos y cargar facturación, eso no se puede hacer desde el código.
-- Agregar en el sitio una página de **política de privacidad** que mencione Google Analytics y el Pixel de Meta
-  (Meta y Google Ads la piden para aprobar ciertos anuncios).
+- La **política de privacidad** está en `mesamatch.com/privacidad` (enlazada en el pie y en el registro): usar esa URL
+  donde Google Ads y Meta la pidan. Si se suma otra herramienta de medición, actualizarla.
+- Tag Manager no se carga cuando alguien entra directo a la carta de un local (`/m/…`): no medimos a los clientes de los locales.

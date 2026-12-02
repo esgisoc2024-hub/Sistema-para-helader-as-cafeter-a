@@ -336,3 +336,7 @@ body {
 .lp-campo::placeholder { color: #a89a8e; }
 .lp-campo:focus { border-color: var(--lp-laton); box-shadow: 0 0 0 4px rgba(240,207,114,0.22); }
 .lp-btn:disabled { opacity: 0.6; pointer-events: none; }
+
+/* Textos legales (política de privacidad) */
+.lp-legal ul { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.lp-legal a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
