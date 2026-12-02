@@ -9,6 +9,8 @@ import { Apariencia } from "@/components/Apariencia";
 import { Equipo } from "@/components/Equipo";
 import type { Mesa, Usuario } from "@/lib/tipos";
 import { urlPublica } from "@/lib/url";
+import { descargarPdf, descargarPng, type DatosTarjeta } from "@/lib/tarjetaQr";
+import { Download, FileText, Printer } from "lucide-react";
 
 
 export default function Local() {
@@ -18,6 +20,9 @@ export default function Local() {
   const [qrs, setQrs] = useState<Record<string, string>>({});
   const [cantidad, setCantidad] = useState(1);
   const [error, setError] = useState("");
+  const [bajando, setBajando] = useState<string | null>(null);
+  // Mesa que se imprime sola (null = se imprimen todas las activas).
+  const [soloMesa, setSoloMesa] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     const sb = supabase();
@@ -43,6 +48,21 @@ export default function Local() {
     cargar();
   }
 
+  const datos = (m: Mesa): DatosTarjeta => ({ local: negocio.nombre, numero: m.numero, url: `${urlPublica()}/m/${m.codigo}` });
+  const activas = mesas.filter((m) => m.activa);
+
+  async function bajar(clave: string, tarea: () => Promise<void>) {
+    setBajando(clave); setError("");
+    try { await tarea(); } catch { setError("No se pudo generar el archivo. Probá de nuevo."); }
+    setBajando(null);
+  }
+
+  function imprimir(id: string | null) {
+    setSoloMesa(id);
+    // Se espera a que la pantalla oculte las otras mesas antes de abrir la ventana de impresión.
+    setTimeout(() => { window.print(); setSoloMesa(null); }, 50);
+  }
+
   async function alternarMesa(m: Mesa) {
     await supabase().from("mesas").update({ activa: !m.activa }).eq("id", m.id);
     cargar();
@@ -60,14 +80,23 @@ export default function Local() {
             <input aria-label="Cantidad de mesas" type="number" min={1} max={50} className="campo w-24" value={cantidad} onChange={(e) => setCantidad(Math.max(1, Math.min(50, Number(e.target.value))))} />
             <button className="btn-primario" onClick={agregarMesas}>Agregar mesas</button>
           </div>
-          <button className="btn-secundario mt-3 w-full" onClick={() => window.print()}>Imprimir todos los QR</button>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button className="btn-secundario px-3" disabled={activas.length === 0} onClick={() => imprimir(null)}>
+              <Printer aria-hidden size={18} /> Imprimir todos
+            </button>
+            <button className="btn-secundario px-3" disabled={activas.length === 0 || bajando !== null}
+              onClick={() => bajar("todas", () => descargarPdf(activas.map(datos), negocio.nombre))}>
+              <FileText aria-hidden size={18} /> {bajando === "todas" ? "Armando PDF…" : "Bajar PDF"}
+            </button>
+          </div>
+          <p className="mt-2 text-xs text-suave">El PDF trae 4 QR por hoja A4, con líneas para recortar.</p>
           {error && <p role="alert" className="mt-3 text-sm text-frutilla-osc">{error}</p>}
         </div>
       </section>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 print:grid-cols-3">
         {mesas.map((m) => (
-          <div key={m.id} className={`tarjeta break-inside-avoid p-4 text-center ${m.activa ? "" : "opacity-40 print:hidden"}`}>
+          <div key={m.id} className={`tarjeta break-inside-avoid p-4 text-center ${m.activa ? "" : "opacity-40 print:hidden"} ${soloMesa && soloMesa !== m.id ? "print:hidden" : ""}`}>
             <p className="text-sm font-semibold text-suave">{negocio.nombre}</p>
             <p className="font-titulo text-3xl">Mesa {m.numero}</p>
             {qrs[m.id] && (
@@ -75,6 +104,22 @@ export default function Local() {
               <img src={qrs[m.id]} alt={`QR mesa ${m.numero}`} className="mx-auto my-2 w-full max-w-[180px]" />
             )}
             <p className="text-sm">Escaneá para ver la carta y pedir</p>
+            {m.activa && (
+              <div className="no-imprimir mt-3 flex flex-wrap justify-center gap-1.5">
+                <button className="inline-flex items-center gap-1 rounded-full border border-borde px-2.5 py-1 text-xs font-bold hover:bg-crema"
+                  title="Imprimir solo esta mesa" onClick={() => imprimir(m.id)}>
+                  <Printer aria-hidden size={14} /> Imprimir
+                </button>
+                <button className="inline-flex items-center gap-1 rounded-full border border-borde px-2.5 py-1 text-xs font-bold hover:bg-crema disabled:opacity-50"
+                  title="Bajar como imagen" disabled={bajando !== null} onClick={() => bajar(`png-${m.id}`, () => descargarPng(datos(m)))}>
+                  <Download aria-hidden size={14} /> PNG
+                </button>
+                <button className="inline-flex items-center gap-1 rounded-full border border-borde px-2.5 py-1 text-xs font-bold hover:bg-crema disabled:opacity-50"
+                  title="Bajar como PDF" disabled={bajando !== null} onClick={() => bajar(`pdf-${m.id}`, () => descargarPdf([datos(m)], negocio.nombre))}>
+                  <Download aria-hidden size={14} /> PDF
+                </button>
+              </div>
+            )}
             <div className="no-imprimir mt-2 flex justify-center gap-3 text-sm">
               <a className="text-frutilla underline" href={`/m/${m.codigo}`} target="_blank">Probar</a>
               <button className="text-suave underline" onClick={() => alternarMesa(m)}>{m.activa ? "Desactivar" : "Activar"}</button>
