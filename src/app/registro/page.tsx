@@ -10,6 +10,7 @@ import "@fontsource-variable/bricolage-grotesque/standard.css";
 import { supabase } from "@/lib/supabase";
 import { mensajeError, precio } from "@/lib/formato";
 import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
+import { eventoMeta } from "@/lib/metaPixel";
 import { LISTA_RUBROS, RUBROS, esRubro, type Rubro } from "@/lib/rubros";
 import gelateria from "../../../public/inicio/gelateria.webp";
 import { urlPublica } from "@/lib/url";
@@ -59,6 +60,7 @@ function Formulario() {
       options: { emailRedirectTo: `${urlPublica()}/bienvenida`, data: datos },
     });
     if (error) { setEnviando(false); return setError(mensajeError(error)); }
+    eventoMeta("CompleteRegistration", { content_name: `plan_${plan}`, rubro }); // alta a la prueba gratis
     if (!data.session) { setEnviando(false); return setConfirmar(true); } // hay que confirmar el email primero
     const r = await sb.rpc("crear_negocio", {
       p_nombre: datos.negocio, p_mi_nombre: datos.nombre, p_con_demo: conDemo, p_telefono: datos.telefono, p_plan_solicitado: plan, p_rubro: rubro,
