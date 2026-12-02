@@ -5,9 +5,17 @@ import "@fontsource-variable/nunito";
 import "./globals.css";
 import { Medicion } from "@/components/Medicion";
 
+const titulo = "Mesa Match · pedidos en mesa para gastronomía";
+const descripcion =
+  "Pedidos por QR, comandas en barra o cocina y reportes para heladerías, cafeterías, restaurantes, bares, pizzerías, hamburgueserías y brunch.";
+
 export const metadata: Metadata = {
-  title: "Mesa Match · pedidos en mesa para heladerías y cafés",
-  description: "Pedidos por QR, comandas en la barra y reportes para heladerías y cafeterías.",
+  metadataBase: new URL("https://mesamatch.com"),
+  title: titulo,
+  description: descripcion,
+  // Vista previa al compartir el link (WhatsApp, Instagram, Facebook, etc.).
+  openGraph: { title: titulo, description: descripcion, siteName: "Mesa Match", locale: "es_AR", type: "website", url: "/" },
+  twitter: { card: "summary", title: titulo, description: descripcion },
 };
 
 export const viewport: Viewport = { themeColor: "#faf7f6", width: "device-width", initialScale: 1 };
