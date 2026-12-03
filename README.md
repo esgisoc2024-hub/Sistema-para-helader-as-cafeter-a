@@ -78,6 +78,14 @@ createdb rubros && psql -d rubros -f supabase/tests/stub_supabase.sql \
   $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/rubros.sql
 ```
 
+`supabase/tests/integraciones.sql` prueba que solo el dueño carga las credenciales de Rappi/PedidosYa y que la clave secreta nunca se lee:
+
+```bash
+createdb integraciones && psql -d integraciones -f supabase/tests/stub_supabase.sql \
+  $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/integraciones.sql
+```
+
+
 ## Prueba gratis y suscripción
 
 - Cada local nuevo tiene **14 días de prueba gratis** (prueba el plan que eligió al registrarse) y después **2 días de gracia**. Pasada la gracia, la carta QR se pausa y el dueño solo ve la pantalla **Mi plan** (`/panel/suscripcion`).
