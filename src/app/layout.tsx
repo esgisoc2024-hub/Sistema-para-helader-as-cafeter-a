@@ -4,6 +4,7 @@ import "@fontsource/lilita-one";
 import "@fontsource-variable/nunito";
 import "./globals.css";
 import { Medicion } from "@/components/Medicion";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const titulo = "Mesa Match · pedidos en mesa para gastronomía";
 const descripcion =
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans antialiased">
         <Medicion />
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );
