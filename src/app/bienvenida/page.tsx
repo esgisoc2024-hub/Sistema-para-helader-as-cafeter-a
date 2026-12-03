@@ -45,11 +45,13 @@ export default function Bienvenida() {
     e.preventDefault();
     setError(""); setCargando(true);
     const sb = supabase();
-    const { error } = modo === "crear"
+    const { data, error } = modo === "crear"
       ? await sb.rpc("crear_negocio", { p_nombre: negocio, p_mi_nombre: miNombre, p_con_demo: conDemo, p_rubro: rubro })
       : await sb.rpc("unirse_a_negocio", { p_codigo: codigo, p_mi_nombre: miNombre });
     setCargando(false);
     if (error) return setError(mensajeError(error));
+    // Con un código que no existe, la base responde sin dato (no con error) para poder contar los intentos y frenar al que prueba códigos.
+    if (modo === "unirse" && !data) return setError(mensajeError({ message: "codigo_invalido" }));
     if (modo === "crear") medir("trial_iniciado", { plan: "basico", rubro });
     window.location.href = "/panel";
   }
