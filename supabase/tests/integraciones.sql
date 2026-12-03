@@ -1,0 +1,53 @@
+-- Credenciales de Rappi y PedidosYa: solo el dueño las carga, la clave secreta nunca se lee, cada local ve las suyas.
+-- Corre sola sobre todas las migraciones:
+--   psql -d prueba -f supabase/tests/stub_supabase.sql -f supabase/migrations/<todas, en orden> -f supabase/tests/integraciones.sql
+\set ON_ERROR_STOP 1
+create function pg_temp.falla(q text) returns boolean language plpgsql as $f$
+begin execute q; return false; exception when others then return true; end $f$;
+
+insert into auth.users values ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000b1'), ('00000000-0000-0000-0000-0000000000a2');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+select public.crear_negocio('Local A', 'Dueña A', true, null, 'basico', 'heladeria') is not null as a_creado;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+select public.crear_negocio('Local B', 'Dueño B', true, null, 'basico', 'cafeteria') is not null as b_creado;
+reset role;
+-- Un mozo del local A
+insert into usuarios (id, negocio_id, rol, nombre)
+select '00000000-0000-0000-0000-0000000000a2', negocio_id, 'mozo', 'Mozo A' from usuarios where id = '00000000-0000-0000-0000-0000000000a1';
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+select public.mis_integraciones() = '[]'::jsonb as a_arranca_vacio;
+select pg_temp.falla($$select public.guardar_integracion('rappi', 'id', '', 'T1')$$) as nueva_sin_secreto_falla;
+select pg_temp.falla($$select public.guardar_integracion('uber', 'id', 's', 'T1')$$) as app_invalida_falla;
+select pg_temp.falla($$select public.guardar_integracion('rappi', '', 's', 'T1')$$) as sin_id_falla;
+select public.guardar_integracion('rappi', ' cli-a ', 'secreto-a', 'T-100');
+select public.guardar_integracion('pedidosya', 'py-a', 'py-secreto', 'V-9');
+select jsonb_array_length(public.mis_integraciones()) = 2 as a_tiene_dos;
+select public.mis_integraciones()::text not like '%secreto%' as secreto_no_vuelve;
+select (public.mis_integraciones()->1->>'client_id') = 'cli-a' as recorta_espacios;
+-- Actualizar sin secreto mantiene el anterior
+select public.guardar_integracion('rappi', 'cli-a2', '', 'T-200');
+select pg_temp.falla('select * from integraciones') as tabla_no_se_lee;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a2', false);
+select pg_temp.falla('select public.mis_integraciones()') as mozo_no_ve;
+select pg_temp.falla($$select public.guardar_integracion('rappi', 'x', 'y', 'z')$$) as mozo_no_guarda;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+select public.mis_integraciones() = '[]'::jsonb as b_no_ve_las_de_a;
+select public.borrar_integracion('rappi');
+reset role;
+select client_secret = 'secreto-a' and client_id = 'cli-a2' and tienda_id = 'T-200' as secreto_se_mantuvo
+from integraciones where app = 'rappi';
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+select public.borrar_integracion('rappi');
+select jsonb_array_length(public.mis_integraciones()) = 1 as a_borro_rappi;
+reset role;
+set role anon;
+select pg_temp.falla('select public.mis_integraciones()') as anonimo_no_ve;
+reset role;

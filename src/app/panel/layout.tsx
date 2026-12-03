@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen, ChartColumn, ChefHat, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
-  Receipt, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
+  Plug, Receipt, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
 } from "lucide-react";
 import { useSesion } from "@/lib/useSesion";
 import { supabase } from "@/lib/supabase";
@@ -169,6 +169,9 @@ const ADMINISTRACION: Item[] = [
   { href: "/panel/administracion/empleados", texto: "Empleados y sueldos", icono: Users },
   { href: "/panel/administracion/margenes", texto: "Precios y márgenes", icono: Percent },
 ];
+const CONFIGURACION: Item[] = [
+  { href: "/panel/configuracion", texto: "Integraciones", icono: Plug },
+];
 
 function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children }: {
   negocio: Negocio; usuario: Usuario; suscripcion: MiSuscripcion | null; esAdmin: boolean; onSalir: () => void; children: React.ReactNode;
@@ -220,6 +223,7 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
           ? { ...i, texto: "Cocina", icono: ChefHat } : i))}</Grupo>
         <Grupo titulo="Mi local">{MI_LOCAL.map((i) => enlace(i))}</Grupo>
         <Grupo titulo="Administración" marca={premium ? undefined : "Premium"}>{ADMINISTRACION.map((i) => enlace(i, !premium))}</Grupo>
+        <Grupo titulo="Configuración">{CONFIGURACION.map((i) => enlace(i))}</Grupo>
       </div>
 
       <div className="space-y-1 border-t border-borde px-3 py-3">
