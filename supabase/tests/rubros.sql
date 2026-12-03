@@ -68,3 +68,9 @@ select pg_temp.falla(format($q$ select public.crear_pedido(%L, '[{"producto_id":
 reset role;
 
 select 'RUBROS OK' as resultado;
+
+-- Fotos de la carta de ejemplo: cada producto de ejemplo sale con su foto, de cualquier rubro
+select bool_and(p.foto_url like '/carta-ejemplo/%.webp') as todas_con_foto
+from productos p join negocios n on n.id = p.negocio_id where n.nombre like 'Local %';
+select public.foto_ejemplo('heladeria', 'Negroni') is null and public.foto_ejemplo('bar', 'Negroni') = '/carta-ejemplo/negroni.webp'
+  as foto_solo_del_rubro;
