@@ -9,6 +9,8 @@ import { Apariencia } from "@/components/Apariencia";
 import { Equipo } from "@/components/Equipo";
 import type { Mesa, Usuario } from "@/lib/tipos";
 import { urlPublica } from "@/lib/url";
+import { urlDelLocal } from "@/lib/dominio";
+import { DireccionLocal } from "@/components/DireccionLocal";
 import { descargarPdf, descargarPng, type DatosTarjeta } from "@/lib/tarjetaQr";
 import { Download, FileText, Printer } from "lucide-react";
 
@@ -32,11 +34,11 @@ export default function Local() {
     ]);
     const lista = (m.data ?? []) as Mesa[];
     setMesas(lista); setEquipo(u.data ?? []);
-    const base = urlPublica();
+    const base = urlDelLocal(negocio.subdominio, urlPublica());
     const pares = await Promise.all(lista.map(async (x) =>
       [x.id, await QRCode.toDataURL(`${base}/m/${x.codigo}`, { margin: 1, width: 360, color: { dark: "#2b1d16" } })] as const));
     setQrs(Object.fromEntries(pares));
-  }, []);
+  }, [negocio.subdominio]);
   useEffect(() => { cargar(); }, [cargar]);
 
   async function agregarMesas() {
@@ -48,7 +50,7 @@ export default function Local() {
     cargar();
   }
 
-  const datos = (m: Mesa): DatosTarjeta => ({ local: negocio.nombre, numero: m.numero, url: `${urlPublica()}/m/${m.codigo}` });
+  const datos = (m: Mesa): DatosTarjeta => ({ local: negocio.nombre, numero: m.numero, url: `${urlDelLocal(negocio.subdominio, urlPublica())}/m/${m.codigo}` });
   const activas = mesas.filter((m) => m.activa);
 
   async function bajar(clave: string, tarea: () => Promise<void>) {
@@ -71,6 +73,7 @@ export default function Local() {
   return (
     <div>
       <div className="no-imprimir mb-4"><Apariencia negocio={negocio} /></div>
+      {usuario.rol === "duenio" && <div className="no-imprimir mb-4"><DireccionLocal negocio={negocio} /></div>}
       <section className="no-imprimir mb-8 grid gap-4 md:grid-cols-2">
         <Equipo negocio={negocio} yo={usuario} equipo={equipo} onCambio={cargar} />
         <div className="tarjeta p-5">
@@ -121,7 +124,7 @@ export default function Local() {
               </div>
             )}
             <div className="no-imprimir mt-2 flex justify-center gap-3 text-sm">
-              <a className="text-frutilla underline" href={`${urlPublica()}/m/${m.codigo}`} target="_blank">Probar</a>
+              <a className="text-frutilla underline" href={`${urlDelLocal(negocio.subdominio, urlPublica())}/m/${m.codigo}`} target="_blank">Probar</a>
               <button className="text-suave underline" onClick={() => alternarMesa(m)}>{m.activa ? "Desactivar" : "Activar"}</button>
             </div>
           </div>
