@@ -1,4 +1,4 @@
--- Credenciales de Rappi y PedidosYa: solo el dueño las carga, la clave secreta nunca se lee, cada local ve las suyas.
+-- Credenciales de Rappi, PedidosYa, Mercado Pago y Nave: solo el dueño las carga, la clave secreta nunca se lee, cada local ve las suyas.
 -- Corre sola sobre todas las migraciones:
 --   psql -d prueba -f supabase/tests/stub_supabase.sql -f supabase/migrations/<todas, en orden> -f supabase/tests/integraciones.sql
 \set ON_ERROR_STOP 1
@@ -25,9 +25,12 @@ select pg_temp.falla($$select public.guardar_integracion('uber', 'id', 's', 'T1'
 select pg_temp.falla($$select public.guardar_integracion('rappi', '', 's', 'T1')$$) as sin_id_falla;
 select public.guardar_integracion('rappi', ' cli-a ', 'secreto-a', 'T-100');
 select public.guardar_integracion('pedidosya', 'py-a', 'py-secreto', 'V-9');
-select jsonb_array_length(public.mis_integraciones()) = 2 as a_tiene_dos;
+select public.guardar_integracion('mercadopago', 'APP_USR-public', 'APP_USR-token', '');
+select public.guardar_integracion('nave', 'nave-id', 'nave-secreto', '20123456789');
+select pg_temp.falla($$select public.guardar_integracion('nave', 'id', 's', '')$$) as nave_sin_local_falla;
+select jsonb_array_length(public.mis_integraciones()) = 4 as a_tiene_cuatro;
 select public.mis_integraciones()::text not like '%secreto%' as secreto_no_vuelve;
-select (public.mis_integraciones()->1->>'client_id') = 'cli-a' as recorta_espacios;
+select (select x->>'client_id' from jsonb_array_elements(public.mis_integraciones()) x where x->>'app' = 'rappi') = 'cli-a' as recorta_espacios;
 -- Actualizar sin secreto mantiene el anterior
 select public.guardar_integracion('rappi', 'cli-a2', '', 'T-200');
 select pg_temp.falla('select * from integraciones') as tabla_no_se_lee;
@@ -46,7 +49,7 @@ from integraciones where app = 'rappi';
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
 select public.borrar_integracion('rappi');
-select jsonb_array_length(public.mis_integraciones()) = 1 as a_borro_rappi;
+select jsonb_array_length(public.mis_integraciones()) = 3 as a_borro_rappi;
 reset role;
 set role anon;
 select pg_temp.falla('select public.mis_integraciones()') as anonimo_no_ve;

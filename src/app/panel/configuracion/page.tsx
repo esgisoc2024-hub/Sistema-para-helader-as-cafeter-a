@@ -1,28 +1,47 @@
 "use client";
-// Configuración del local. Integraciones: cada local carga las credenciales que le dio Rappi o PedidosYa.
+// Configuración del local. Integraciones: cada local carga las credenciales que le dio cada app (delivery y cobros).
 import { useCallback, useEffect, useState } from "react";
 import { CircleCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { usePanel } from "@/components/PanelContexto";
 import { infoRubro } from "@/lib/rubros";
 
-type App = "rappi" | "pedidosya";
+type App = "rappi" | "pedidosya" | "mercadopago" | "nave";
 interface Guardada { app: App; client_id: string; tienda_id: string; actualizado_at: string }
 
-const APPS: { app: App; nombre: string; inicial: string; color: string; tienda: string; ayuda: string }[] = [
+interface InfoApp {
+  app: App; nombre: string; inicial: string; color: string; para: string;
+  id: string; secreto: string; tienda: string | null; ayuda: string;
+}
+
+const DELIVERY: InfoApp[] = [
   {
-    app: "rappi", nombre: "Rappi", inicial: "R", color: "#FF441F", tienda: "ID de tienda (Store ID)",
+    app: "rappi", nombre: "Rappi", inicial: "R", color: "#FF441F", para: "Recibí los pedidos de Rappi en Mesa Match, sin tablet aparte.",
+    id: "Client ID", secreto: "Client Secret", tienda: "ID de tienda (Store ID)",
     ayuda: "Pedíselas a tu ejecutivo de cuenta de Rappi o en el portal de aliados.",
   },
   {
-    app: "pedidosya", nombre: "PedidosYa", inicial: "P", color: "#EA004B", tienda: "ID del local (Vendor ID)",
+    app: "pedidosya", nombre: "PedidosYa", inicial: "P", color: "#EA004B", para: "Recibí los pedidos de PedidosYa en Mesa Match, sin tablet aparte.",
+    id: "Client ID", secreto: "Client Secret", tienda: "ID del local (Vendor ID)",
     ayuda: "Pedíselas a tu ejecutivo de cuenta de PedidosYa o en el Portal de Partners.",
+  },
+];
+const COBROS: InfoApp[] = [
+  {
+    app: "mercadopago", nombre: "Mercado Pago", inicial: "MP", color: "#009EE3", para: "Cobrá las mesas con Mercado Pago y que el pago quede registrado solo.",
+    id: "Public Key", secreto: "Access Token", tienda: null,
+    ayuda: "Están en mercadopago.com.ar/developers › Tus integraciones › Credenciales de producción.",
+  },
+  {
+    app: "nave", nombre: "Nave", inicial: "N", color: "#5B2EFF", para: "Cobrá con Nave (Banco Galicia) y que el pago quede registrado solo.",
+    id: "Client ID", secreto: "Client Secret", tienda: "CUIT del comercio",
+    ayuda: "Pedíselas a Nave desde tu panel de Nave o a tu ejecutivo de Banco Galicia.",
   },
 ];
 
 const ERRORES: Record<string, string> = {
-  faltan_datos: "Completá el Client ID y el ID del local.",
-  falta_secreto: "Falta el Client Secret.",
+  faltan_datos: "Completá todos los datos.",
+  falta_secreto: "Falta la clave secreta.",
   sin_permiso: "Solo el dueño puede cambiar esto.",
 };
 
@@ -46,16 +65,22 @@ export default function PaginaConfiguracion() {
       <section className="mt-6" aria-labelledby="integraciones">
         <h2 id="integraciones" className="font-titulo text-xl">Integraciones</h2>
         <p className="mt-1 text-sm text-suave">
-          Conectá tus apps de delivery para que sus pedidos entren a tu {sector}, junto con los de las mesas.
           Cada app te da sus credenciales cuando das de alta la integración; copialas acá.
         </p>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {APPS.map((a) => (
-            <TarjetaApp key={a.app} info={a} guardada={guardadas?.find((g) => g.app === a.app) ?? null}
-              cargando={guardadas === null} onCambio={cargar} />
-          ))}
-        </div>
+        {([["Delivery", `Pedidos de las apps de delivery directo a tu ${sector}, junto con los de las mesas.`, DELIVERY],
+           ["Cobros", "Cobrá con tu propia cuenta: la plata va directo a vos.", COBROS]] as const).map(([titulo, texto, apps]) => (
+          <div key={titulo} className="mt-5">
+            <h3 className="font-extrabold">{titulo}</h3>
+            <p className="text-sm text-suave">{texto}</p>
+            <div className="mt-3 grid gap-4 md:grid-cols-2">
+              {apps.map((a) => (
+                <TarjetaApp key={a.app} info={a} guardada={guardadas?.find((g) => g.app === a.app) ?? null}
+                  cargando={guardadas === null} onCambio={cargar} />
+              ))}
+            </div>
+          </div>
+        ))}
 
         <p className="mt-4 text-sm text-suave">
           La clave secreta se guarda de forma privada: nadie la puede volver a ver, ni siquiera vos. Si la cambiás en la app, cargala de nuevo acá.
@@ -66,7 +91,7 @@ export default function PaginaConfiguracion() {
 }
 
 function TarjetaApp({ info, guardada, cargando, onCambio }: {
-  info: (typeof APPS)[number]; guardada: Guardada | null; cargando: boolean; onCambio: () => void;
+  info: InfoApp; guardada: Guardada | null; cargando: boolean; onCambio: () => void;
 }) {
   const [editando, setEditando] = useState(false);
   const [clientId, setClientId] = useState("");
@@ -104,7 +129,7 @@ function TarjetaApp({ info, guardada, cargando, onCambio }: {
   return (
     <div className="tarjeta flex flex-col p-5">
       <div className="flex items-center gap-3">
-        <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-xl font-titulo text-2xl text-white"
+        <span aria-hidden className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl font-titulo text-white ${info.inicial.length > 1 ? "text-lg" : "text-2xl"}`}
           style={{ backgroundColor: info.color }}>{info.inicial}</span>
         <div className="min-w-0 flex-1">
           <p className="text-lg font-extrabold">{info.nombre}</p>
@@ -120,19 +145,21 @@ function TarjetaApp({ info, guardada, cargando, onCambio }: {
       {editando ? (
         <form onSubmit={guardar} className="mt-4 space-y-3">
           <div>
-            <label htmlFor={id("client")} className="etiqueta">Client ID</label>
+            <label htmlFor={id("client")} className="etiqueta">{info.id}</label>
             <input id={id("client")} className="campo" autoComplete="off" value={clientId} onChange={(e) => setClientId(e.target.value)} required maxLength={200} />
           </div>
           <div>
-            <label htmlFor={id("secreto")} className="etiqueta">Client Secret</label>
+            <label htmlFor={id("secreto")} className="etiqueta">{info.secreto}</label>
             <input id={id("secreto")} type="password" className="campo" autoComplete="new-password" value={secreto}
               onChange={(e) => setSecreto(e.target.value)} required={!guardada} maxLength={500}
               placeholder={guardada ? "Dejalo vacío para no cambiarlo" : ""} />
           </div>
-          <div>
-            <label htmlFor={id("tienda")} className="etiqueta">{info.tienda}</label>
-            <input id={id("tienda")} className="campo" autoComplete="off" value={tienda} onChange={(e) => setTienda(e.target.value)} required maxLength={100} />
-          </div>
+          {info.tienda && (
+            <div>
+              <label htmlFor={id("tienda")} className="etiqueta">{info.tienda}</label>
+              <input id={id("tienda")} className="campo" autoComplete="off" value={tienda} onChange={(e) => setTienda(e.target.value)} required maxLength={100} />
+            </div>
+          )}
           <p className="text-xs text-suave">{info.ayuda}</p>
           {error && <p role="alert" className="text-sm text-frutilla-osc">{error}</p>}
           <div className="flex gap-2">
@@ -144,8 +171,9 @@ function TarjetaApp({ info, guardada, cargando, onCambio }: {
         <>
           <p className="mt-3 flex-1 text-sm text-suave">
             {guardada
-              ? <>Client ID <span className="font-mono text-tinta">{guardada.client_id}</span> · local <span className="font-mono text-tinta">{guardada.tienda_id}</span></>
-              : <>Cargá las credenciales que te dio {info.nombre} para recibir sus pedidos en Mesa Match.</>}
+              ? <>{info.id} <span className="break-all font-mono text-tinta">{guardada.client_id}</span>
+                  {guardada.tienda_id && <> · {info.tienda} <span className="font-mono text-tinta">{guardada.tienda_id}</span></>}</>
+              : info.para}
           </p>
           <div className="mt-4 flex gap-2">
             <button className="btn-secundario flex-1" onClick={abrir} disabled={cargando}>{guardada ? "Cambiar credenciales" : "Conectar"}</button>
