@@ -121,7 +121,7 @@ export default function Local() {
               </div>
             )}
             <div className="no-imprimir mt-2 flex justify-center gap-3 text-sm">
-              <a className="text-frutilla underline" href={`/m/${m.codigo}`} target="_blank">Probar</a>
+              <a className="text-frutilla underline" href={`${urlPublica()}/m/${m.codigo}`} target="_blank">Probar</a>
               <button className="text-suave underline" onClick={() => alternarMesa(m)}>{m.activa ? "Desactivar" : "Activar"}</button>
             </div>
           </div>
