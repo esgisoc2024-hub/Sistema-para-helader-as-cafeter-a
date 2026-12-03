@@ -1,10 +1,11 @@
 "use client";
 // Configuración del local. Integraciones: cada local carga las credenciales que le dio cada app (delivery y cobros).
 import { useCallback, useEffect, useState } from "react";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, Printer } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { usePanel } from "@/components/PanelContexto";
 import { infoRubro } from "@/lib/rubros";
+import { AjustesComandera, useAjustesComandera } from "@/components/AjustesComandera";
 
 type App = "rappi" | "pedidosya" | "mercadopago" | "nave";
 interface Guardada { app: App; client_id: string; tienda_id: string; actualizado_at: string }
@@ -85,6 +86,12 @@ export default function PaginaConfiguracion() {
         <p className="mt-4 text-sm text-suave">
           La clave secreta se guarda de forma privada: nadie la puede volver a ver, ni siquiera vos. Si la cambiás en la app, cargala de nuevo acá.
         </p>
+
+        <div className="mt-6">
+          <h3 className="font-extrabold">Impresión</h3>
+          <p className="text-sm text-suave">Cada pedido sale impreso en la {sector.toLowerCase()} para pasarlo a preparar.</p>
+          <TarjetaComandera local={negocio.nombre} sector={sector} />
+        </div>
       </section>
     </div>
   );
@@ -181,6 +188,30 @@ function TarjetaApp({ info, guardada, cargando, onCambio }: {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+function TarjetaComandera({ local, sector }: { local: string; sector: string }) {
+  const a = useAjustesComandera();
+  return (
+    <div className="tarjeta mt-3 p-5">
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-tinta text-white">
+          <Printer size={24} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-extrabold">Comandera de {sector.toLowerCase()}</p>
+          <span className="text-sm text-suave">
+            Impresora térmica de {a.ancho} mm · {a.automatica ? "imprime sola cada comanda nueva" : "se imprime con el botón de cada comanda"}
+          </span>
+        </div>
+      </div>
+      <p className="mt-3 text-sm text-suave">
+        Configurala en la computadora que tiene la comandera conectada: los ajustes quedan guardados en esa computadora.
+        También podés abrirlos desde la pantalla de {sector}, con el botón “Comandera”.
+      </p>
+      <div className="mt-4"><AjustesComandera local={local} sector={sector} /></div>
     </div>
   );
 }

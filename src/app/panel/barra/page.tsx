@@ -1,7 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Printer, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { imprimirComandas } from "@/lib/comandera";
+import { infoRubro } from "@/lib/rubros";
+import { AjustesComandera, useAjustesComandera } from "@/components/AjustesComandera";
 import { hora, minutosDesde, textoOpciones } from "@/lib/formato";
 import { usePanel } from "@/components/PanelContexto";
 import { StockRapido } from "@/components/StockRapido";
@@ -18,6 +22,14 @@ export default function Barra() {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [ahora, setAhora] = useState(Date.now());
   const [verStock, setVerStock] = useState(false);
+  const [verComandera, setVerComandera] = useState(false);
+  const comandera = useAjustesComandera();
+  const sector = infoRubro(negocio.rubro).sector;
+
+  // Comandera automática: imprime los pedidos que entran después de abrir la pantalla (los que ya estaban no).
+  const vistos = useRef<Set<string> | null>(null);
+  const auto = useRef(comandera);
+  auto.current = comandera;
 
   const cargar = useCallback(async () => {
     const desde = new Date(Date.now() - 12 * 3600 * 1000).toISOString();
@@ -25,8 +37,17 @@ export default function Barra() {
       .from("pedidos").select("*, items_pedido(*)")
       .in("estado", ["nuevo", "preparando", "listo"]).gte("creado_at", desde)
       .order("creado_at");
-    setPedidos((data ?? []) as Pedido[]);
-  }, []);
+    const lista = (data ?? []) as Pedido[];
+    setPedidos(lista);
+    if (!data) return;
+    // Un pedido sin ítems todavía no se marca como visto: se imprime en la próxima carga, ya completo.
+    const completos = lista.filter((p) => (p.items_pedido?.length ?? 0) > 0);
+    if (vistos.current === null) { vistos.current = new Set(completos.map((p) => p.id)); return; }
+    const nuevos = completos.filter((p) => !vistos.current!.has(p.id));
+    nuevos.forEach((p) => vistos.current!.add(p.id));
+    const aImprimir = nuevos.filter((p) => p.estado === "nuevo");
+    if (auto.current.automatica && aImprimir.length) imprimirComandas(aImprimir, negocio.nombre, auto.current);
+  }, [negocio.nombre]);
 
   useEffect(() => {
     cargar();
@@ -54,6 +75,10 @@ export default function Barra() {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-menta/15 px-3 py-2 text-sm font-bold text-menta">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-menta" />Campanita activa
           </span>
+          <button className="btn-secundario py-2 text-sm" onClick={() => setVerComandera(true)}>
+            <Printer aria-hidden size={16} /> Comandera
+            {comandera.automatica && <span className="rounded-full bg-menta/20 px-2 text-xs text-tinta">automática</span>}
+          </button>
           <button className="btn-secundario py-2 text-sm" onClick={() => setVerStock(!verStock)}>
             {verStock ? "Volver a comandas" : "Sin stock"}
           </button>
@@ -92,7 +117,13 @@ export default function Barra() {
                             </li>
                           ))}
                         </ul>
-                        <button className="btn-primario mt-3 w-full py-2.5" onClick={() => avanzar(p, col.siguiente)}>{col.accion}</button>
+                        <div className="mt-3 flex gap-2">
+                          <button className="btn-primario flex-1 py-2.5" onClick={() => avanzar(p, col.siguiente)}>{col.accion}</button>
+                          <button className="btn-secundario px-3.5 py-2.5" aria-label={`Imprimir comanda de ${p.origen === "mostrador" ? `mostrador ${p.numero_ticket}` : `mesa ${p.numero_mesa}`}`}
+                            title="Imprimir comanda" onClick={() => imprimirComandas([p], negocio.nombre, comandera)}>
+                            <Printer aria-hidden size={18} />
+                          </button>
+                        </div>
                       </li>
                     );
                   })}
@@ -101,6 +132,22 @@ export default function Barra() {
               </section>
             );
           })}
+        </div>
+      )}
+
+      {verComandera && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-tinta/40 p-4" onClick={() => setVerComandera(false)}>
+          <div role="dialog" aria-modal aria-labelledby="titulo-comandera" onClick={(e) => e.stopPropagation()}
+            className="max-h-[90dvh] w-full max-w-md animate-entrar overflow-y-auto rounded-[32px] bg-crema p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 id="titulo-comandera" className="font-titulo text-2xl">Comandera</h2>
+              <button aria-label="Cerrar" className="grid h-10 w-10 place-items-center rounded-full border border-borde bg-papel" onClick={() => setVerComandera(false)}>
+                <X aria-hidden size={18} />
+              </button>
+            </div>
+            <p className="mb-4 text-sm text-suave">Estos ajustes valen para esta computadora.</p>
+            <AjustesComandera local={negocio.nombre} sector={sector} />
+          </div>
         </div>
       )}
     </div>
