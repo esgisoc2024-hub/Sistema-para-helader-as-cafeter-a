@@ -8,6 +8,7 @@ import { mensajeError } from "@/lib/formato";
 import { USUARIO_VALIDO, contrasenaSugerida } from "@/lib/equipo";
 import type { Negocio, Rol, Usuario } from "@/lib/tipos";
 import { urlPublica } from "@/lib/url";
+import { urlDelLocal } from "@/lib/dominio";
 
 const ROLES: { valor: Rol; texto: string; detalle: string }[] = [
   { valor: "mozo", texto: "Mozo / cajero", detalle: "Mostrador, Barra y Mesas: toma pedidos y cobra." },
@@ -176,7 +177,7 @@ function NuevoUsuario({ onCancelar, onCreado }: { onCancelar: () => void; onCrea
 function TarjetaCredenciales({ negocio, c, onCerrar }: { negocio: Negocio; c: Credenciales; onCerrar: () => void }) {
   const [copiado, setCopiado] = useState(false);
   const texto = `Hola ${c.nombre}! Tus datos para entrar a ${negocio.nombre}:\n` +
-    `${urlPublica()}/login\nPestaña "Equipo"\nCódigo del local: ${negocio.codigo_equipo}\nUsuario: ${c.usuario}\nContraseña: ${c.contrasena}`;
+    `${urlDelLocal(negocio.subdominio, urlPublica())}/login\nPestaña "Equipo"\nCódigo del local: ${negocio.codigo_equipo}\nUsuario: ${c.usuario}\nContraseña: ${c.contrasena}`;
   return (
     <div role="status" className="mt-4 animate-rebote rounded-xl border-2 border-menta bg-papel p-4">
       <p className="font-extrabold text-menta">{c.nueva ? `Listo, ${c.nombre} ya tiene su cuenta.` : `Contraseña nueva para ${c.nombre}.`}</p>
