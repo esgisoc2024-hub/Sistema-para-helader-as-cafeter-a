@@ -34,6 +34,7 @@ export function mensajeError(e: unknown): string {
   if (m.includes("medio_invalido")) return "Elegí cómo paga: efectivo, QR o tarjeta.";
   if (m.includes("mesa_invalida")) return "Este QR no corresponde a una mesa activa.";
   if (m.includes("codigo_invalido")) return "El código del equipo no existe. Pedíselo al dueño.";
+  if (m.includes("demasiados_intentos")) return "Probaste demasiados códigos seguidos. Esperá unos 15 minutos y pedile el código correcto al dueño.";
   if (m.includes("ya_tiene_negocio")) return "Tu usuario ya pertenece a un negocio.";
   if (m.includes("sin_permiso")) return "No tenés permiso para hacer esto.";
   if (m.includes("Invalid login credentials")) return "Email o contraseña incorrectos.";

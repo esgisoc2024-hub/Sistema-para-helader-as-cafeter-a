@@ -78,11 +78,18 @@ createdb rubros && psql -d rubros -f supabase/tests/stub_supabase.sql \
   $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/rubros.sql
 ```
 
-`supabase/tests/integraciones.sql` prueba que solo el dueño carga las credenciales de Rappi/PedidosYa y que la clave secreta nunca se lee:
+`supabase/tests/integraciones.sql` prueba que solo el dueño carga las credenciales de Rappi/PedidosYa/Mercado Pago/Nave y que la clave secreta se guarda cifrada (Supabase Vault) y nunca se lee desde el navegador:
 
 ```bash
 createdb integraciones && psql -d integraciones -f supabase/tests/stub_supabase.sql \
   $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/integraciones.sql
+```
+
+Los límites contra abuso (tope de intentos al código del equipo, código de 10 caracteres para locales nuevos y llamado al mozo desde el QR) tienen su prueba (termina con `LIMITES OK`):
+
+```bash
+createdb limites && psql -d limites -f supabase/tests/stub_supabase.sql \
+  $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/limites.sql
 ```
 
 

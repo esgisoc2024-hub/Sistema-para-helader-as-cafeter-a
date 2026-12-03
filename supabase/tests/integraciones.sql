@@ -43,14 +43,26 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1
 select public.mis_integraciones() = '[]'::jsonb as b_no_ve_las_de_a;
 select public.borrar_integracion('rappi');
 reset role;
-select client_secret = 'secreto-a' and client_id = 'cli-a2' and tienda_id = 'T-200' as secreto_se_mantuvo
-from integraciones where app = 'rappi';
+-- La clave se guarda cifrada en el Vault: la tabla ya no tiene la columna en claro y solo el servidor puede leerla.
+select public.secreto_integracion(i.negocio_id, 'rappi') = 'secreto-a' and i.client_id = 'cli-a2' and i.tienda_id = 'T-200' as secreto_se_mantuvo
+from integraciones i where i.app = 'rappi' and i.negocio_id = (select negocio_id from usuarios where id = '00000000-0000-0000-0000-0000000000a1');
+select not exists (select 1 from information_schema.columns where table_name = 'integraciones' and column_name = 'client_secret') as sin_columna_en_claro;
+select (select count(*) from vault.secrets) = 4 as cuatro_secretos_en_el_vault;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+-- Cambiar la clave la reemplaza (no duplica) y el dueño no puede leerla con la función de servidor.
+select public.guardar_integracion('rappi', 'cli-a2', 'secreto-nuevo', 'T-200');
+reset role;
+select public.secreto_integracion((select negocio_id from usuarios where id = '00000000-0000-0000-0000-0000000000a1'), 'rappi') = 'secreto-nuevo' as secreto_reemplazado;
+select (select count(*) from vault.secrets) = 4 as sigue_habiendo_cuatro;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+select pg_temp.falla($$select public.secreto_integracion((select negocio_id from usuarios where id = auth.uid()), 'rappi')$$) as duenio_no_lee_el_secreto;
 select public.borrar_integracion('rappi');
 select jsonb_array_length(public.mis_integraciones()) = 3 as a_borro_rappi;
 reset role;
+select (select count(*) from vault.secrets) = 3 as al_borrar_se_borra_del_vault;
 set role anon;
 select pg_temp.falla('select public.mis_integraciones()') as anonimo_no_ve;
 reset role;
