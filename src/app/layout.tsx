@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   // Vista previa al compartir el link (WhatsApp, Instagram, Facebook, etc.).
   openGraph: { title: titulo, description: descripcion, siteName: "Mesa Match", locale: "es_AR", type: "website", url: "/" },
   twitter: { card: "summary", title: titulo, description: descripcion },
+  // Verificación del dominio en el portfolio de Meta de Mesa Match.
+  other: { "facebook-domain-verification": "lf0iz32r5g0w3bl4faynqo4zj4zp5o" },
 };
 
 export const viewport: Viewport = { themeColor: "#faf7f6", width: "device-width", initialScale: 1 };
