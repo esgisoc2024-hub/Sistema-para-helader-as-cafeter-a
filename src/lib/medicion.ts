@@ -4,7 +4,7 @@
 
 const gtm = (process.env.NEXT_PUBLIC_GTM_ID ?? "").trim();
 export const GTM_ID = /^GTM-[A-Z0-9]+$/.test(gtm) ? gtm : "";
-export const INSTAGRAM = "https://www.instagram.com/emuna.digital26/";
+export const INSTAGRAM = "https://www.instagram.com/mesa.match/";
 
 export type Evento =
   | "click_crear_local" // tocó un botón que lleva a /registro
