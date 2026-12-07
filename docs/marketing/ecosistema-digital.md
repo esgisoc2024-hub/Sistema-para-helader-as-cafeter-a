@@ -2,7 +2,7 @@
 
 **Objetivo:** que dueños de restaurantes, heladerías, cafeterías, bodegones, pizzerías y bares conozcan Mesa Match,
 entren a **mesamatch.com** y creen su **cuenta de prueba gratis**. Para los que todavía no se deciden, el segundo paso
-es el Instagram **[@emuna.digital26](https://www.instagram.com/emuna.digital26/)**.
+es el Instagram **[@mesa.match](https://www.instagram.com/mesa.match/)**.
 
 ```
 Google Ads (búsqueda) ─┐
@@ -76,8 +76,8 @@ Todo dentro de business.facebook.com → portfolio **EMUNÁ**:
    Copiá el **ID del Pixel** → GTM (paso 2.4). Elegí "configurar manualmente / con un socio", no pegues el código: va por GTM.
 3. **Seguridad de la marca → Dominios → Agregar** `mesamatch.com` → verificar con registro **TXT** en el DNS
    (en Vercel: *Domains → mesamatch.com → DNS Records*, o donde esté el DNS del dominio).
-4. **Instagram**: en *Cuentas → Cuentas de Instagram* confirmá que **@emuna.digital26** esté en el portfolio y asignada a la cuenta publicitaria
-   (si no, agregarla). La página de Facebook de EMUNÁ también.
+4. **Instagram**: en *Cuentas → Cuentas de Instagram* confirmá que **@mesa.match** esté en el portfolio y asignada a la cuenta publicitaria
+   (si no, agregarla). La página de Facebook de Mesa Match también.
 5. **Administrador de eventos → Mesa Match – Web → Configuración de eventos agregados**: prioridad 1 `CompleteRegistration`, 2 `StartTrial`, 3 `ViewContent`.
 6. Verificá en *Probar eventos* que llegue `CompleteRegistration` al crear una cuenta de prueba.
 
@@ -110,11 +110,11 @@ Presupuesto sugerido para arrancar (ajustar): **60 % Meta / 40 % Google** durant
    - Público: Argentina (o CABA + GBA), 25–60 años. Intereses: *Restaurantes*, *Propietario de una pequeña empresa*, *Gastronomía*,
      *Heladería*, *Cafetería*, *Administradores de páginas de empresas*. Probar también **Advantage+ audiencia**.
    - Ubicaciones: Instagram Feed, Stories, Reels + Facebook Feed.
-   - Identidad: página de EMUNÁ + **@emuna.digital26**.
+   - Identidad: página de Mesa Match + **@mesa.match**.
    - URL: `https://mesamatch.com/registro?utm_source=meta&utm_medium=paid&utm_campaign=registro`
 2. **Campaña de interacción / tráfico al perfil** (presupuesto chico) → objetivo *Visitas al perfil de Instagram*, con los mismos Reels:
    alimenta el Instagram para quienes primero quieren "conocer un poco más".
-3. **Retargeting** (cuando haya 1.000+ visitas): visitantes del sitio 30 días + interacción con @emuna.digital26 90 días,
+3. **Retargeting** (cuando haya 1.000+ visitas): visitantes del sitio 30 días + interacción con @mesa.match 90 días,
    **excluyendo** quienes ya dispararon `CompleteRegistration`. Mensaje: "Te quedó pendiente probarlo: 14 días gratis (o los que estén configurados), sin tarjeta".
 
 Ideas de anuncios (Reels de 10–20 s):
