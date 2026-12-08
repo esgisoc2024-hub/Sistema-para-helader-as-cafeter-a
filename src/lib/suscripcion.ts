@@ -12,7 +12,7 @@ export interface MiSuscripcion {
 }
 
 // Precios por defecto (los reales salen de la base: config_publica / mi_suscripcion).
-export const PRECIOS_BASE: Record<Plan, number> = { basico: 29900, premium: 59900 };
+export const PRECIOS_BASE: Record<Plan, number> = { basico: 60000, premium: 90000 };
 export const DIAS_PRUEBA_BASE = 14;
 
 export const NOMBRE_PLAN: Record<Plan, string> = { basico: "Básico", premium: "Premium" };

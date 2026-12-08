@@ -19,7 +19,7 @@ select pg_temp.ok((public.mi_suscripcion()->>'dias_restantes')::int = 14, 'cator
 select pg_temp.ok((public.mi_suscripcion()->>'plan_vigente') = 'premium', 'prueba el plan que pidio');
 select pg_temp.ok(public.puede_administrar(), 'usa administracion en la prueba');
 select pg_temp.ok(public.abrir_caja(1000) is not null, 'abre caja en la prueba');
-select pg_temp.ok((public.mi_suscripcion()->'precios'->>'basico')::numeric = 29900, 'precio basico');
+select pg_temp.ok((public.mi_suscripcion()->'precios'->>'basico')::numeric = 60000, 'precio basico');
 -- El dueño no puede cambiarse la fecha de prueba ni el estado
 select pg_temp.ok(pg_temp.falla($q$ update negocios set prueba_hasta = current_date + 300 $q$), 'duenio no extiende su prueba');
 select pg_temp.ok(pg_temp.falla($q$ select public.mp_sincronizar('x', 'authorized', current_date + 30) $q$), 'duenio no simula pago');
