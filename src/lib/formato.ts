@@ -36,6 +36,12 @@ export function mensajeError(e: unknown): string {
   if (m.includes("codigo_invalido")) return "El código del equipo no existe. Pedíselo al dueño.";
   if (m.includes("demasiados_intentos")) return "Probaste demasiados códigos seguidos. Esperá unos 15 minutos y pedile el código correcto al dueño.";
   if (m.includes("ya_tiene_negocio")) return "Tu usuario ya pertenece a un negocio.";
+  if (m.includes("club_no_disponible")) return "El club de este local no está disponible en este momento.";
+  if (m.includes("falta_contacto")) return "Dejanos tu WhatsApp o tu email.";
+  if (m.includes("telefono_invalido")) return "Revisá el WhatsApp: escribilo con característica, solo números.";
+  if (m.includes("email_invalido")) return "Revisá el email.";
+  if (m.includes("falta_nombre")) return "Escribí tu nombre.";
+  if (m.includes("club_config") || m.includes("promo_codigo")) return "Revisá los datos del club: el código va de 3 a 20 letras o números y ningún texto puede quedar vacío.";
   if (m.includes("sin_permiso")) return "No tenés permiso para hacer esto.";
   if (m.includes("Invalid login credentials")) return "Email o contraseña incorrectos.";
   if (m.includes("User already registered")) return "Ese email ya tiene cuenta. Ingresá.";

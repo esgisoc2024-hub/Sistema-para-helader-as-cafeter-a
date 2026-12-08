@@ -41,13 +41,13 @@ export const remitente = () => {
   return valido ? r : REMITENTE_BASE;
 };
 
-export async function enviar(para: string, asunto: string, html: string, idempotencia?: string) {
+export async function enviar(para: string, asunto: string, html: string, idempotencia?: string, de?: string) {
   const clave = Deno.env.get("RESEND_API_KEY");
   if (!clave) throw new Error("resend_sin_configurar");
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json", ...(idempotencia ? { "Idempotency-Key": idempotencia } : {}) },
-    body: JSON.stringify({ from: remitente(), to: [para], subject: asunto, html }),
+    body: JSON.stringify({ from: de ?? remitente(), to: [para], subject: asunto, html }),
   });
   if (!r.ok) throw new Error(`resend_${r.status}: ${await r.text()}`);
 }
