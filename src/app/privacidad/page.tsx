@@ -24,7 +24,7 @@ export default function Privacidad() {
       <ul>
         <li>Crear y mantener tu cuenta y tu local, y darte soporte.</li>
         <li>Enviarte correos del servicio (confirmación de cuenta, avisos de la prueba gratis, suscripción y cobros).</li>
-        <li>Medir y mejorar el sitio y nuestra publicidad (ver "Cookies y publicidad").</li>
+        <li>Medir y mejorar el sitio y nuestra publicidad (ver “Cookies y publicidad”).</li>
         <li>Cumplir obligaciones legales y prevenir fraudes o usos indebidos.</li>
       </ul>
       <p>No vendemos tus datos personales.</p>
@@ -32,7 +32,7 @@ export default function Privacidad() {
       <h2>Cookies y publicidad</h2>
       <p>
         Usamos Google Tag Manager para cargar herramientas de medición: Google Analytics, Google Ads y el Píxel de Meta (Facebook e Instagram).
-        Estas herramientas guardan cookies o identificadores en tu navegador y reciben información sobre cómo usás el sitio (por ejemplo, que tocaste "Crear mi local" o que creaste una cuenta de prueba).
+        Estas herramientas guardan cookies o identificadores en tu navegador y reciben información sobre cómo usás el sitio (por ejemplo, que tocaste “Crear mi local” o que creaste una cuenta de prueba).
         Con eso medimos qué anuncios funcionan y mostramos anuncios de Mesa Match a personas que visitaron el sitio.
         Podés bloquear o borrar las cookies desde la configuración de tu navegador, y administrar tus preferencias de anuncios en
         {" "}<a href="https://www.facebook.com/settings/?tab=ads" target="_blank" rel="noopener noreferrer">Meta</a>{" "}y{" "}
