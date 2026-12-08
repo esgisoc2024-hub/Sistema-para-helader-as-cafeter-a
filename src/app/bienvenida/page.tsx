@@ -32,7 +32,10 @@ export default function Bienvenida() {
         const { error } = await sb.rpc("crear_negocio", {
           p_nombre: m.negocio, p_mi_nombre: m.nombre, p_con_demo: m.con_demo !== false, p_telefono: m.telefono ?? null, p_plan_solicitado: m.plan ?? null, p_rubro: m.rubro ?? null,
         });
-        if (!error) medir("trial_iniciado", { plan: m.plan ?? "basico", rubro: m.rubro ?? null, value: valorPlan(m.plan), currency: MONEDA });
+        if (!error) {
+          const { data: cfg } = await sb.rpc("config_publica");
+          medir("trial_iniciado", { plan: m.plan ?? "basico", rubro: m.rubro ?? null, value: valorPlan(m.plan, cfg?.precios), currency: MONEDA });
+        }
         if (!error || error.message.includes("ya_tiene_negocio")) { window.location.href = "/panel"; return; }
         setMiNombre(m.nombre); setNegocio(m.negocio); if (esRubro(m.rubro)) setRubro(m.rubro);
         setError(mensajeError(error));
@@ -52,7 +55,10 @@ export default function Bienvenida() {
     if (error) return setError(mensajeError(error));
     // Con un código que no existe, la base responde sin dato (no con error) para poder contar los intentos y frenar al que prueba códigos.
     if (modo === "unirse" && !data) return setError(mensajeError({ message: "codigo_invalido" }));
-    if (modo === "crear") medir("trial_iniciado", { plan: "basico", rubro, value: valorPlan("basico"), currency: MONEDA });
+    if (modo === "crear") {
+      const { data: cfg } = await sb.rpc("config_publica");
+      medir("trial_iniciado", { plan: "basico", rubro, value: valorPlan("basico", cfg?.precios), currency: MONEDA });
+    }
     window.location.href = "/panel";
   }
 

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PaginaLegal } from "@/components/PaginaLegal";
-import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
-import { precio } from "@/lib/formato";
+import { DIAS_PRUEBA_BASE } from "@/lib/suscripcion";
 
 export const metadata: Metadata = { title: "Términos y condiciones · Mesa Match", alternates: { canonical: "/terminos" } };
 
@@ -17,7 +16,7 @@ export default function Terminos() {
       <h2>Prueba gratis y planes</h2>
       <ul>
         <li>La prueba dura {DIAS_PRUEBA_BASE} días, es gratis y no pide tarjeta.</li>
-        <li>Al terminar, podés elegir un plan: Básico ({precio(PRECIOS_BASE.basico)} por mes) o Premium ({precio(PRECIOS_BASE.premium)} por mes). Los precios pueden actualizarse; te avisamos antes de que el cambio te alcance.</li>
+        <li>Al terminar, podés elegir un plan: Básico o Premium. Los precios vigentes figuran en la <Link href="/#planes">página principal</Link> y al crear tu cuenta, y pueden actualizarse; te avisamos antes de que el cambio te alcance.</li>
         <li>El cobro es mensual a través de Mercado Pago, sin permanencia: podés cancelar cuando quieras y el servicio sigue hasta el final del período pagado.</li>
       </ul>
 

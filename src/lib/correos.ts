@@ -79,7 +79,7 @@ export const AYUDA_VARIABLES: Record<string, string> = {
 /** Datos de ejemplo para la vista previa. */
 export const EJEMPLO: Record<string, string> = {
   nombre: "Dai", duenio: "Dai", negocio: "Heladería Desire", fecha: "14 de diciembre", fecha_pausa: "16 de diciembre",
-  planes: "Básico $29.900 o Premium $59.900 por mes", plan: "Premium", email: "dai@ejemplo.com", whatsapp: ", WhatsApp 11 5555-5555",
+  planes: "Básico $60.000 o Premium $90.000 por mes", plan: "Premium", email: "dai@ejemplo.com", whatsapp: ", WhatsApp 11 5555-5555",
   estado_mp: "cancelled", hasta: "el 30 de diciembre", enlace: "https://mesamatch.com",
 };
 

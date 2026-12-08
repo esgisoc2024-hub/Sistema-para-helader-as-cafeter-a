@@ -8,9 +8,10 @@ const gtm = (process.env.NEXT_PUBLIC_GTM_ID ?? "").trim();
 export const GTM_ID = /^GTM-[A-Z0-9]+$/.test(gtm) ? gtm : "";
 export const INSTAGRAM = "https://www.instagram.com/mesa.match/";
 
-// Valor del evento "trial_iniciado" para Meta/Google: el precio mensual del plan elegido (en pesos).
+// Valor del evento "trial_iniciado" para Meta/Google: el precio mensual vigente del plan elegido (en pesos; sale de la base, con el de por defecto como respaldo).
 // Meta marca como error los eventos StartTrial con valor 0 o sin valor.
-export const valorPlan = (plan?: string | null) => PRECIOS_BASE[plan === "premium" ? "premium" : "basico"];
+export const valorPlan = (plan?: string | null, precios: Record<"basico" | "premium", number> = PRECIOS_BASE) =>
+  Number(precios[plan === "premium" ? "premium" : "basico"]);
 export const MONEDA = "ARS";
 
 export type Evento =

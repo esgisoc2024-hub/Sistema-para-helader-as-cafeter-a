@@ -71,7 +71,7 @@ function Formulario() {
       p_nombre: datos.negocio, p_mi_nombre: datos.nombre, p_con_demo: conDemo, p_telefono: datos.telefono, p_plan_solicitado: plan, p_rubro: rubro,
     });
     if (r.error) { setEnviando(false); return setError(mensajeError(r.error)); }
-    medir("trial_iniciado", { plan, rubro, value: valorPlan(plan), currency: MONEDA });
+    medir("trial_iniciado", { plan, rubro, value: valorPlan(plan, config.precios), currency: MONEDA });
     router.replace("/panel");
   }
 
