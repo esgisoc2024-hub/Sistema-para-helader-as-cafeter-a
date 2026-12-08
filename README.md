@@ -121,3 +121,31 @@ select cron.schedule('avisos-diarios', '0 12 * * *', $$
     headers := jsonb_build_object('x-avisos-secreto', (select decrypted_secret from vault.decrypted_secrets where name = 'avisos_secreto'))
   ) $$);
 ```
+
+## Club del local (plan Premium)
+
+- Desde **Clientes → Club del local** (`/panel/club`) el dueño arma su club: tarjeta de sellos (cuántos y qué premio), la promo para los que no vuelven (oferta, código, vencimiento y mensaje) y valida en caja los cupones (`VOLVE15`) y los premios (`PREMIO-…`). Todo con el color del local.
+- Mientras no guarda nada, el club usa un **ejemplo según el rubro** (por ejemplo, en una cafetería: "Un café con medialuna gratis" y "2x1 en cafés de lunes a jueves") y ya aparece en la carta QR.
+- El cliente se suma desde la carta QR (nombre, WhatsApp y/o email, y si acepta recibir promos) y suma **un sello por día** cuando pide desde la mesa. Su tarjeta queda en `/club/<token>`; con `?baja=1` deja de recibir promos.
+- La promo sale por **WhatsApp** (botón por socio que abre el chat con el mensaje escrito) o por **email** (función `club`, con el nombre y el color del local). Opcional: email automático a quien cumple los días sin venir.
+
+### Puesta en marcha
+
+1. Aplicar la migración `20261208000026_club_del_local.sql`.
+2. Publicar la función: `supabase functions deploy club` (va sin verificación de JWT: la función revisa la sesión del dueño o la clave del cron). Usa los mismos secretos que `avisos` (`RESEND_API_KEY`, `AVISOS_REMITENTE`, `APP_URL`).
+3. Cron diario de los emails automáticos (usa la misma clave `avisos_secreto`):
+
+```sql
+select cron.schedule('club-diario', '0 14 * * *', $$
+  select net.http_post(
+    url := 'https://<proyecto>.supabase.co/functions/v1/club',
+    headers := jsonb_build_object('x-avisos-secreto', (select decrypted_secret from vault.decrypted_secrets where name = 'avisos_secreto'))
+  ) $$);
+```
+
+Prueba de la base (termina con `CLUB OK`):
+
+```bash
+createdb club && psql -d club -f supabase/tests/stub_supabase.sql \
+  $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/club.sql
+```

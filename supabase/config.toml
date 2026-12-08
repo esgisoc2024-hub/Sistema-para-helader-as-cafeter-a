@@ -12,3 +12,7 @@ verify_jwt = false
 # La llama Supabase Auth (Send Email Hook) con su propia firma: la función la verifica con SEND_EMAIL_HOOK_SECRET.
 [functions.correo-auth]
 verify_jwt = false
+
+# La llama el panel del dueño (con su sesión) y el cron diario (x-avisos-secreto): la función verifica cada caso.
+[functions.club]
+verify_jwt = false

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen, ChartColumn, ChefHat, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
-  Plug, Receipt, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
+  Gift, Plug, Receipt, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
 } from "lucide-react";
 import { useSesion } from "@/lib/useSesion";
 import { supabase } from "@/lib/supabase";
@@ -159,6 +159,9 @@ const MI_LOCAL: Item[] = [
   { href: "/panel/reportes", texto: "Reportes", icono: ChartColumn },
   { href: "/panel/suscripcion", texto: "Mi plan", icono: CreditCard },
 ];
+const CLIENTES: Item[] = [
+  { href: "/panel/club", texto: "Club del local", icono: Gift },
+];
 const ADMINISTRACION: Item[] = [
   { href: "/panel/administracion/resultado", texto: "Resultado del mes", icono: TrendingUp },
   { href: "/panel/administracion/caja", texto: "Caja", icono: Wallet },
@@ -222,6 +225,7 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
         <Grupo titulo="Operación">{OPERACION.map((i) => enlace(i.href === "/panel/barra" && infoRubro(negocio.rubro).sector === "Cocina"
           ? { ...i, texto: "Cocina", icono: ChefHat } : i))}</Grupo>
         <Grupo titulo="Mi local">{MI_LOCAL.map((i) => enlace(i))}</Grupo>
+        <Grupo titulo="Clientes" marca={premium ? undefined : "Premium"}>{CLIENTES.map((i) => enlace(i, !premium))}</Grupo>
         <Grupo titulo="Administración" marca={premium ? undefined : "Premium"}>{ADMINISTRACION.map((i) => enlace(i, !premium))}</Grupo>
         <Grupo titulo="Configuración">{CONFIGURACION.map((i) => enlace(i))}</Grupo>
       </div>

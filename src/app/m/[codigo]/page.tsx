@@ -9,6 +9,7 @@ import { Fondo } from "@/components/Fondo";
 import { ETIQUETA_ESTADO, mensajeError, precio, textoOpciones } from "@/lib/formato";
 import type { CartaPublica, EstadoMesaPublico, ProductoPublico } from "@/lib/tipos";
 import { ElegirOpciones, Hoja, type OpcionCarrito } from "@/components/ElegirOpciones";
+import { ClubEnMesa } from "@/components/Club";
 
 interface LineaCarrito { clave: string; producto: ProductoPublico; cantidad: number; opciones: OpcionCarrito[]; nota: string }
 const precioLinea = (l: LineaCarrito) => Number(l.producto.precio) + l.opciones.reduce((s, o) => s + Number(o.extra), 0);
@@ -30,6 +31,8 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
   const [verCarrito, setVerCarrito] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  // Sube con cada pedido enviado: el Club del local suma el sello del día.
+  const [pedidosEnviados, setPedidosEnviados] = useState(0);
 
   const cargarCarta = useCallback(async () => {
     const { data, error } = await supabase().rpc("carta_mesa", { p_codigo: codigo });
@@ -125,6 +128,7 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
     setCarrito([]);
     setVerCarrito(false);
     if (esMozo) { window.location.href = "/panel/mesas"; return; }
+    setPedidosEnviados((n) => n + 1);
     setVista("pedido");
     cargarEstado();
   }
@@ -188,6 +192,10 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
           </nav>
         )}
       </div>
+
+      {!esDemo && !esMozo && (
+        <div className="px-4 pt-3"><ClubEnMesa codigo={codigo} sello={pedidosEnviados} /></div>
+      )}
 
       {vista === "carta" ? (
         <div className="space-y-8 px-4 pt-4">
