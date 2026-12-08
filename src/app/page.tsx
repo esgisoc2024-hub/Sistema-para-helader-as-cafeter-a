@@ -333,7 +333,7 @@ export default async function Inicio() {
             <Link href="/registro" className="hover:text-white">Crear mi local</Link>
             <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
           </span>
-          <p className="w-full text-xs text-white/35">Sitio hecho por <span className="font-semibold text-white/70">EMUNÁ</span>. Fotos: {CREDITOS.join(", ")} en Unsplash.</p>
+          <p className="w-full text-xs text-white/35">Sitio hecho por <a href="https://emuna.agency/" target="_blank" rel="noopener noreferrer" className="font-semibold text-white/70 underline-offset-2 hover:text-white hover:underline">EMUNÁ</a>. Fotos: {CREDITOS.join(", ")} en Unsplash.</p>
         </div>
       </footer>
     </div>
