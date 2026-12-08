@@ -277,7 +277,7 @@
           {
             "type": "template",
             "key": "html",
-            "value": "<script>window.fbq && fbq('track','StartTrial',{value:0,currency:'ARS',predicted_ltv:0});</script>"
+            "value": "<script>window.fbq && fbq('track','StartTrial',{value:{{DL - value}},currency:'ARS'});</script>"
           },
           {
             "type": "boolean",
@@ -618,6 +618,31 @@
             "value": "texto"
           }
         ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "28",
+        "name": "DL - value",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "integer",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "boolean",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "template",
+            "key": "name",
+            "value": "value"
+          }
+        ],
+        "formatValue": {}
       }
     ],
     "builtInVariable": [

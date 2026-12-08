@@ -9,6 +9,7 @@ import { OrbitaRubros, type Rubro } from "@/components/OrbitaRubros";
 import { RielComandas } from "@/components/RielComandas";
 import { precio } from "@/lib/formato";
 import { INSTAGRAM } from "@/lib/medicion";
+import { EMAIL_CONTACTO } from "@/lib/contacto";
 import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
 // Fotos de Unsplash (licencia Unsplash: uso comercial libre). Créditos en el pie y en docs/creditos-fotos.md
 import latte from "../../public/inicio/latte-barista.webp";
@@ -209,7 +210,7 @@ export default async function Inicio() {
         {/* ── La barra: campanita siempre activa y cartel de mesas que llaman ── */}
         <section id="barra" className="lp-oscuro relative scroll-mt-20 overflow-hidden py-24">
           <div aria-hidden className="lp-barra-fondo">
-            <Image src={barraCafe} alt="" sizes="50vw" className="h-full w-full object-cover" />
+            <Image src={barraCafe} alt="Barra de un café con cafetera y tazas" sizes="50vw" className="h-full w-full object-cover" />
           </div>
           <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 md:grid-cols-[1fr_1.1fr]">
             <div data-revelar>
@@ -332,6 +333,9 @@ export default async function Inicio() {
             <Link href="/login" className="hover:text-white">Ingresar</Link>
             <Link href="/registro" className="hover:text-white">Crear mi local</Link>
             <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
+            <Link href="/privacidad" className="hover:text-white">Privacidad</Link>
+            <Link href="/terminos" className="hover:text-white">Términos</Link>
+            <a href={`mailto:${EMAIL_CONTACTO}`} className="hover:text-white">Contacto</a>
           </span>
           <p className="w-full text-xs text-white/35">Fotos: {CREDITOS.join(", ")} en Unsplash.</p>
         </div>

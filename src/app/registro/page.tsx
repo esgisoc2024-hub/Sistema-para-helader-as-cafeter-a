@@ -13,7 +13,7 @@ import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
 import { LISTA_RUBROS, RUBROS, esRubro, type Rubro } from "@/lib/rubros";
 import gelateria from "../../../public/inicio/gelateria.webp";
 import { urlPublica } from "@/lib/url";
-import { INSTAGRAM, medir } from "@/lib/medicion";
+import { INSTAGRAM, MONEDA, medir, valorPlan } from "@/lib/medicion";
 
 type Plan = "basico" | "premium";
 const PLANES: Record<Plan, { nombre: string; para: string; incluye: string[] }> = {
@@ -71,7 +71,7 @@ function Formulario() {
       p_nombre: datos.negocio, p_mi_nombre: datos.nombre, p_con_demo: conDemo, p_telefono: datos.telefono, p_plan_solicitado: plan, p_rubro: rubro,
     });
     if (r.error) { setEnviando(false); return setError(mensajeError(r.error)); }
-    medir("trial_iniciado", { plan, rubro });
+    medir("trial_iniciado", { plan, rubro, value: valorPlan(plan), currency: MONEDA });
     router.replace("/panel");
   }
 
