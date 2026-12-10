@@ -5,7 +5,11 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { ETIQUETA_ESTADO, hora, mensajeError, minutosDesde, precio, textoOpciones } from "@/lib/formato";
 import { usePanel } from "@/components/PanelContexto";
-import type { MedioPago, Mesa, Pedido } from "@/lib/tipos";
+import type { MedioPago, Mesa, Pedido, Sector } from "@/lib/tipos";
+import { EditorPlano, PestanasSector, PlanoVista, Referencias, enPlano, etiquetaMesa } from "@/components/PlanoSalon";
+import { Map as IconoPlano } from "lucide-react";
+
+const LISTA = "lista";
 
 const ESTILO_MESA = {
   libre: "border-borde bg-papel text-suave",
@@ -14,18 +18,23 @@ const ESTILO_MESA = {
 } as const;
 
 export default function Mesas() {
-  const { negocio } = usePanel();
+  const { negocio, usuario } = usePanel();
   const [mesas, setMesas] = useState<Mesa[]>([]);
+  const [sectores, setSectores] = useState<Sector[]>([]);
+  const [editando, setEditando] = useState(false);
+  const [pestana, setPestana] = useState<string | null>(null);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [elegida, setElegida] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     const sb = supabase();
-    const [m, c] = await Promise.all([
+    const [m, c, s] = await Promise.all([
       sb.from("mesas").select("*").eq("activa", true).order("numero"),
       sb.from("cuentas").select("id").is("cerrada_at", null),
+      sb.from("sectores").select("*").order("orden").order("creado_at"),
     ]);
     setMesas(m.data ?? []);
+    setSectores(s.data ?? []);
     const cuentas = (c.data ?? []).map((x) => x.id);
     if (cuentas.length === 0) return setPedidos([]);
     const p = await sb.from("pedidos").select("*, items_pedido(*)").in("cuenta_id", cuentas).order("creado_at");
@@ -47,12 +56,40 @@ export default function Mesas() {
   const mesa = mesas.find((m) => m.id === elegida) ?? null;
   const llamando = mesas.filter((m) => m.llamado_at);
   const ocupadas = mesas.filter((m) => m.estado !== "libre").length;
+  const esDuenio = usuario.rol === "duenio";
+
+  // Pestañas: un sector por cada uno que tenga mesas en el plano, y "Lista" con todas (como siempre).
+  const conPlano = sectores.filter((s) => mesas.some((m) => enPlano(m) && m.sector_id === s.id));
+  const pestanas = conPlano.length > 0 ? [...conPlano, { id: LISTA, nombre: "Lista" }] : [];
+  const actual = pestanas.find((p) => p.id === pestana)?.id ?? pestanas[0]?.id ?? LISTA;
+  const elegirPestana = (id: string) => {
+    setPestana(id);
+    try { localStorage.setItem(`mesas-pestana-${negocio.id}`, id); } catch {}
+  };
+  useEffect(() => {
+    try { setPestana(localStorage.getItem(`mesas-pestana-${negocio.id}`)); } catch {}
+  }, [negocio.id]);
+
+  if (editando) {
+    return (
+      <div>
+        <h1 className="mb-3 font-titulo text-2xl">Plano del salón</h1>
+        <EditorPlano negocioId={negocio.id} mesas={mesas} sectores={sectores} onCambio={cargar} onListo={() => setEditando(false)} />
+      </div>
+    );
+  }
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-baseline gap-3">
         <h1 className="font-titulo text-2xl">Mesas</h1>
         <span className="text-sm text-suave">{ocupadas} ocupadas de {mesas.length}</span>
+        {esDuenio && (
+          <button className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-borde bg-papel px-4 py-2 text-sm font-bold hover:bg-crema"
+            onClick={() => setEditando(true)}>
+            <IconoPlano aria-hidden size={16} /> {conPlano.length > 0 ? "Editar plano" : "Armar plano del salón"}
+          </button>
+        )}
       </div>
 
       {llamando.length > 0 && (
@@ -61,11 +98,24 @@ export default function Mesas() {
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+      {pestanas.length > 0 && (
+        <PestanasSector sectores={pestanas} activo={actual} onElegir={elegirPestana}
+          contar={(id) => mesas.filter((m) => (id === LISTA ? false : m.sector_id === id && enPlano(m)) && m.estado !== "libre").length} />
+      )}
+
+      {actual !== LISTA && (
+        <>
+          <PlanoVista mesas={mesas.filter((m) => enPlano(m) && m.sector_id === actual)} elegida={elegida} onElegir={setElegida} total={totalMesa} />
+          <Referencias />
+        </>
+      )}
+
+      {actual === LISTA && <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {mesas.map((m) => (
           <button key={m.id} onClick={() => setElegida(m.id)}
             className={`relative aspect-square rounded-2xl border-2 p-3 text-left transition active:scale-95 ${ESTILO_MESA[m.estado]} ${elegida === m.id ? "ring-4 ring-choco/30" : ""}`}>
             <span className="font-titulo text-3xl text-tinta">{m.numero}</span>
+            {m.nombre && <span className="block truncate text-xs text-suave">{m.nombre}</span>}
             <span className="absolute bottom-3 left-3 right-3 text-sm font-semibold">
               {m.estado === "libre" ? "Libre" : precio(totalMesa(m.id))}
               {m.estado === "pide_cuenta" && <span className="block text-xs text-frutilla-osc">Pide la cuenta</span>}
@@ -73,7 +123,7 @@ export default function Mesas() {
             {m.llamado_at && <span className="absolute right-2 top-2 h-3 w-3 animate-ping rounded-full bg-frutilla" aria-label="Llamando" />}
           </button>
         ))}
-      </div>
+      </div>}
       {mesas.length === 0 && <p className="tarjeta p-6 text-center text-suave">No hay mesas. El dueño las crea en “Local y QR”.</p>}
 
       {mesa && (
@@ -115,10 +165,10 @@ function DetalleMesa({ mesa, pedidos, total, onCerrar, onCambio }: {
 
   return (
     <div className="fixed inset-0 z-30 flex justify-end bg-tinta/30" onClick={onCerrar}>
-      <aside role="dialog" aria-label={`Mesa ${mesa.numero}`} onClick={(e) => e.stopPropagation()}
+      <aside role="dialog" aria-label={etiquetaMesa(mesa)} onClick={(e) => e.stopPropagation()}
         className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-crema p-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-titulo text-3xl">Mesa {mesa.numero}</h2>
+          <h2 className="font-titulo text-3xl">Mesa {mesa.numero}{mesa.nombre && <span className="ml-2 text-lg text-suave">{mesa.nombre}</span>}</h2>
           <button onClick={onCerrar} aria-label="Cerrar" className="h-10 w-10 rounded-full border border-borde bg-papel">✕</button>
         </div>
 
