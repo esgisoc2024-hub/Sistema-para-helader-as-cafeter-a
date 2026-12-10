@@ -34,6 +34,8 @@ export function mensajeError(e: unknown): string {
   if (m.includes("medio_invalido")) return "Elegí cómo paga: efectivo, QR o tarjeta.";
   if (m.includes("mesa_invalida")) return "Este QR no corresponde a una mesa activa.";
   if (m.includes("codigo_invalido")) return "El código del equipo no existe. Pedíselo al dueño.";
+  if (m.includes("subdominio_ocupado")) return "Esa dirección ya la usa otro local. Probá con otra.";
+  if (m.includes("subdominio_invalido")) return "La dirección lleva entre 3 y 30 letras, números o guiones (sin espacios ni acentos).";
   if (m.includes("demasiados_intentos")) return "Probaste demasiados códigos seguidos. Esperá unos 15 minutos y pedile el código correcto al dueño.";
   if (m.includes("ya_tiene_negocio")) return "Tu usuario ya pertenece a un negocio.";
   if (m.includes("club_no_disponible")) return "El club de este local no está disponible en este momento.";

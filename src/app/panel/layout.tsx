@@ -16,6 +16,8 @@ import type { Negocio, Rol, Usuario } from "@/lib/tipos";
 import { diasTexto, fechaLarga, type MiSuscripcion } from "@/lib/suscripcion";
 import { infoRubro } from "@/lib/rubros";
 import { usePendientes } from "@/lib/usePendientes";
+import { SUBDOMINIOS_ACTIVOS, subdominioDeHost, urlDelLocal } from "@/lib/dominio";
+import { urlPublica } from "@/lib/url";
 
 // Pantallas del mostrador: mantienen el estilo de la marca (también cuando las abre el dueño).
 const MOSTRADOR = ["/panel/mostrador", "/panel/barra", "/panel/mesas"];
@@ -50,7 +52,15 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
     else if (!sesion.sinLogin && !sesion.usuario) router.replace("/bienvenida");
   }, [sesion, router]);
 
-  if (sesion.cargando || sesion.sinLogin || !sesion.usuario || !sesion.negocio) {
+  // Cada local trabaja en su propia dirección (nombre-del-local.mesamatch.com): si entró por otra, se lo lleva a la suya.
+  const subdominio = !sesion.cargando && !sesion.sinLogin ? sesion.negocio?.subdominio : undefined;
+  const fueraDeSuDireccion = SUBDOMINIOS_ACTIVOS && !!subdominio && subdominioDeHost(typeof window !== "undefined" ? window.location.host : null) !== subdominio;
+  useEffect(() => {
+    if (!fueraDeSuDireccion || !subdominio) return;
+    window.location.replace(urlDelLocal(subdominio, urlPublica()) + window.location.pathname + window.location.search);
+  }, [fueraDeSuDireccion, subdominio]);
+
+  if (sesion.cargando || sesion.sinLogin || !sesion.usuario || !sesion.negocio || fueraDeSuDireccion) {
     return <main className="grid min-h-dvh place-items-center text-suave">Cargando…</main>;
   }
   const { usuario, negocio } = sesion;
