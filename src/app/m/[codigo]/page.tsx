@@ -10,6 +10,7 @@ import { ETIQUETA_ESTADO, mensajeError, precio, textoOpciones } from "@/lib/form
 import type { CartaPublica, EstadoMesaPublico, ProductoPublico } from "@/lib/tipos";
 import { ElegirOpciones, Hoja, type OpcionCarrito } from "@/components/ElegirOpciones";
 import { ClubEnMesa } from "@/components/Club";
+import { ReservarDesdeCarta } from "@/components/ReservarDesdeCarta";
 
 interface LineaCarrito { clave: string; producto: ProductoPublico; cantidad: number; opciones: OpcionCarrito[]; nota: string }
 const precioLinea = (l: LineaCarrito) => Number(l.producto.precio) + l.opciones.reduce((s, o) => s + Number(o.extra), 0);
@@ -224,6 +225,7 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
               </ul>
             </section>
           ))}
+          {!esDemo && !esMozo && <ReservarDesdeCarta codigo={codigo} />}
         </div>
       ) : (
         <div className="space-y-4 px-4 pt-4">

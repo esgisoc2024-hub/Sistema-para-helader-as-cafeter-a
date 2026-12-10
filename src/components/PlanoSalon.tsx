@@ -55,8 +55,10 @@ export function PestanasSector({ sectores, activo, onElegir, contar, extra }: {
 }
 
 /** Lo que ve el mozo: el plano del sector con el estado de cada mesa en vivo. */
-export function PlanoVista({ mesas, elegida, onElegir, total }: {
+export function PlanoVista({ mesas, elegida, onElegir, total, reservada }: {
   mesas: Mesa[]; elegida: string | null; onElegir: (id: string) => void; total: (id: string) => number;
+  /** Hora de la reserva ("21:00") si la mesa está reservada ahora: se marca con una etiqueta arriba. */
+  reservada?: (id: string) => string | undefined;
 }) {
   // Se corta el espacio vacío de arriba y la izquierda, y el casillero se achica para que entre en el celular.
   const x0 = mesas.length ? Math.min(...mesas.map((m) => m.pos_x!)) : 0;
@@ -80,12 +82,18 @@ export function PlanoVista({ mesas, elegida, onElegir, total }: {
     <div ref={caja} className="tarjeta overflow-auto p-3">
       <div className="relative" style={{ width: cols * CELDA, height: fils * CELDA }}>
         {mesas.map((m) => (
-          <button key={m.id} onClick={() => onElegir(m.id)} aria-label={`${etiquetaMesa(m)}: ${m.estado === "libre" ? "libre" : m.estado === "ocupada" ? "ocupada" : "pide la cuenta"}`}
+          <button key={m.id} onClick={() => onElegir(m.id)} aria-label={`${etiquetaMesa(m)}: ${m.estado === "libre" ? "libre" : m.estado === "ocupada" ? "ocupada" : "pide la cuenta"}${reservada?.(m.id) ? `, reservada ${reservada(m.id)}` : ""}`}
             className={`absolute flex flex-col items-center justify-center border-2 leading-none shadow-sm transition active:scale-95 ${m.forma === "redonda" ? "rounded-full" : "rounded-xl"} ${COLOR_ESTADO[m.estado]} ${elegida === m.id ? "ring-4 ring-frutilla/40" : ""}`}
             style={{ left: (m.pos_x! - x0) * CELDA + 3, top: (m.pos_y! - y0) * CELDA + 3, width: CELDA - 6, height: CELDA - 6 }}>
             <span className={`font-titulo ${CELDA < 46 ? "text-base" : "text-lg"}`}>{m.numero}</span>
             {m.estado === "libre" && m.nombre && CELDA >= 44 && <span className="mt-0.5 block max-w-full truncate px-0.5 text-[9px] font-semibold">{m.nombre}</span>}
             {m.estado !== "libre" && CELDA >= 44 && <span className="mt-0.5 text-[10px] font-bold">{m.estado === "pide_cuenta" ? "Cuenta" : precioCorto(total(m.id))}</span>}
+            {reservada?.(m.id) && (
+              <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-frutilla bg-papel px-1.5 text-[9px] font-extrabold leading-4 text-frutilla-osc shadow-sm"
+                aria-label={`Reservada ${reservada(m.id)}`}>
+                R {reservada(m.id)}
+              </span>
+            )}
             {m.llamado_at && (
               <span className="absolute -right-1.5 -top-1.5 h-4 w-4" aria-label="Llamando">
                 <span className="absolute inset-0 animate-ping rounded-full bg-limon" />
@@ -106,9 +114,10 @@ function precioCorto(n: number) {
   return precio(n);
 }
 
-export function Referencias() {
+export function Referencias({ conReservas = false }: { conReservas?: boolean }) {
   return (
     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-suave">
+      {conReservas && <span className="flex items-center gap-1.5"><i className="rounded-full border border-frutilla bg-papel px-1 text-[9px] font-extrabold not-italic leading-3 text-frutilla-osc">R</i> Reservada (desde 30 min antes)</span>}
       <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded border-2 border-frutilla bg-papel" /> Libre</span>
       <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-frutilla" /> Ocupada</span>
       <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-tinta" /> Pide la cuenta</span>
