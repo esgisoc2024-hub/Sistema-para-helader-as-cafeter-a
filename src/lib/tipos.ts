@@ -7,7 +7,10 @@ export interface Usuario { id: string; negocio_id: string; nombre: string; rol: 
 export interface Negocio { id: string; nombre: string; direccion: string | null; codigo_equipo: string; logo_url: string | null; color: string;
   portada_url: string | null; portada_tipo: "imagen" | "video" | null;
   estado: "prueba" | "activo" | "suspendido"; plan: "basico" | "premium"; rubro: string }
-export interface Mesa { id: string; negocio_id: string; numero: number; codigo: string; estado: EstadoMesa; llamado_at: string | null; activa: boolean }
+export type FormaMesa = "cuadrada" | "redonda";
+export interface Mesa { id: string; negocio_id: string; numero: number; codigo: string; estado: EstadoMesa; llamado_at: string | null; activa: boolean;
+  sector_id: string | null; pos_x: number | null; pos_y: number | null; forma: FormaMesa; nombre: string | null }
+export interface Sector { id: string; negocio_id: string; nombre: string; orden: number }
 export interface Categoria { id: string; nombre: string; orden: number }
 export interface Producto {
   id: string; categoria_id: string; nombre: string; descripcion: string | null; precio: number;

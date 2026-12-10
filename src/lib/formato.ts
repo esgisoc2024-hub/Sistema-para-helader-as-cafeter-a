@@ -25,6 +25,8 @@ export function mensajeError(e: unknown): string {
   if (m.includes("fiado_solo_premium")) return "El fiado está disponible en el plan Premium.";
   if (m.includes("cobro_mayor_a_la_deuda")) return "Es más de lo que debe ese cliente.";
   if (m.includes("cliente_invalido")) return "Ese cliente no existe.";
+  if (m.includes("mesas_negocio_id_numero_key")) return "Ya hay una mesa con ese número. Elegí otro.";
+  if (m.includes("sector_invalido")) return "Ese sector no es de este local.";
   if (m.includes("violates foreign key constraint") && m.includes("deud")) return "Tiene cobros registrados: anulá los cobros antes de borrarlo.";
   if (m.includes("ya_liquidado")) return "Ese mes ya está liquidado para este empleado.";
   if (m.includes("sueldo_con_pagos")) return "Ese sueldo ya tiene pagos: anulá los pagos en Cuentas por pagar antes.";

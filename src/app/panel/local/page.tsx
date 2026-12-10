@@ -19,6 +19,8 @@ export default function Local() {
   const [equipo, setEquipo] = useState<Usuario[]>([]);
   const [qrs, setQrs] = useState<Record<string, string>>({});
   const [cantidad, setCantidad] = useState(1);
+  // Número de la primera mesa nueva. Vacío = sigue después de la más alta.
+  const [desdeNumero, setDesdeNumero] = useState("");
   const [error, setError] = useState("");
   const [bajando, setBajando] = useState<string | null>(null);
   // Mesa que se imprime sola (null = se imprimen todas las activas).
@@ -41,13 +43,15 @@ export default function Local() {
 
   async function agregarMesas() {
     setError("");
-    const desde = Math.max(0, ...mesas.map((m) => m.numero)) + 1;
+    const desde = Number(desdeNumero) >= 1 ? Math.floor(Number(desdeNumero)) : proximo;
     const filas = Array.from({ length: cantidad }, (_, i) => ({ negocio_id: negocio.id, numero: desde + i }));
     const { error } = await supabase().from("mesas").insert(filas);
     if (error) setError(mensajeError(error));
+    else setDesdeNumero("");
     cargar();
   }
 
+  const proximo = Math.max(0, ...mesas.map((m) => m.numero)) + 1;
   const datos = (m: Mesa): DatosTarjeta => ({ local: negocio.nombre, numero: m.numero, url: `${urlPublica()}/m/${m.codigo}` });
   const activas = mesas.filter((m) => m.activa);
 
@@ -76,10 +80,16 @@ export default function Local() {
         <div className="tarjeta p-5">
           <h2 className="font-titulo text-xl">Mesas</h2>
           <p className="mt-1 text-sm text-suave">Cada mesa tiene su QR. Imprimilos y pegalos en las mesas.</p>
-          <div className="mt-4 flex items-center gap-2">
-            <input aria-label="Cantidad de mesas" type="number" min={1} max={50} className="campo w-24" value={cantidad} onChange={(e) => setCantidad(Math.max(1, Math.min(50, Number(e.target.value))))} />
+          <div className="mt-4 flex flex-wrap items-end gap-2">
+            <label className="text-xs font-semibold text-suave">Cantidad
+              <input type="number" min={1} max={50} className="campo mt-1 block w-20" value={cantidad} onChange={(e) => setCantidad(Math.max(1, Math.min(50, Number(e.target.value))))} />
+            </label>
+            <label className="text-xs font-semibold text-suave">Desde el N°
+              <input type="number" min={1} className="campo mt-1 block w-24" placeholder={String(proximo)} value={desdeNumero} onChange={(e) => setDesdeNumero(e.target.value)} />
+            </label>
             <button className="btn-primario" onClick={agregarMesas}>Agregar mesas</button>
           </div>
+          <p className="mt-2 text-xs text-suave">Podés usar los números que ya tienen tus mesas (por ejemplo 100 o 101). El plano del salón se arma en “Mesas”.</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button className="btn-secundario px-3" disabled={activas.length === 0} onClick={() => imprimir(null)}>
               <Printer aria-hidden size={18} /> Imprimir todos
@@ -99,6 +109,7 @@ export default function Local() {
           <div key={m.id} className={`tarjeta break-inside-avoid p-4 text-center ${m.activa ? "" : "opacity-40 print:hidden"} ${soloMesa && soloMesa !== m.id ? "print:hidden" : ""}`}>
             <p className="text-sm font-semibold text-suave">{negocio.nombre}</p>
             <p className="font-titulo text-3xl">Mesa {m.numero}</p>
+            {m.nombre && <p className="text-sm text-suave">{m.nombre}</p>}
             {qrs[m.id] && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={qrs[m.id]} alt={`QR mesa ${m.numero}`} className="mx-auto my-2 w-full max-w-[180px]" />
