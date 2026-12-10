@@ -8,13 +8,14 @@ import { usePanel } from "@/components/PanelContexto";
 import type { MedioPago, Mesa, Pedido, Sector } from "@/lib/tipos";
 import { EditorPlano, PestanasSector, PlanoVista, Referencias, enPlano, etiquetaMesa } from "@/components/PlanoSalon";
 import { Map as IconoPlano } from "lucide-react";
+import { estiloMarca } from "@/lib/color";
 
 const LISTA = "lista";
 
 const ESTILO_MESA = {
   libre: "border-borde bg-papel text-suave",
-  ocupada: "border-limon bg-limon/20",
-  pide_cuenta: "border-frutilla bg-frutilla/15",
+  ocupada: "border-frutilla bg-frutilla/15",
+  pide_cuenta: "border-tinta bg-tinta/10",
 } as const;
 
 export default function Mesas() {
@@ -72,7 +73,7 @@ export default function Mesas() {
 
   if (editando) {
     return (
-      <div>
+      <div style={estiloMarca(negocio.color)}>
         <h1 className="mb-3 font-titulo text-2xl">Plano del salón</h1>
         <EditorPlano negocioId={negocio.id} mesas={mesas} sectores={sectores} onCambio={cargar} onListo={() => setEditando(false)} />
       </div>
@@ -80,7 +81,7 @@ export default function Mesas() {
   }
 
   return (
-    <div>
+    <div style={estiloMarca(negocio.color)}>
       <div className="mb-4 flex flex-wrap items-baseline gap-3">
         <h1 className="font-titulo text-2xl">Mesas</h1>
         <span className="text-sm text-suave">{ocupadas} ocupadas de {mesas.length}</span>
@@ -118,7 +119,7 @@ export default function Mesas() {
             {m.nombre && <span className="block truncate text-xs text-suave">{m.nombre}</span>}
             <span className="absolute bottom-3 left-3 right-3 text-sm font-semibold">
               {m.estado === "libre" ? "Libre" : precio(totalMesa(m.id))}
-              {m.estado === "pide_cuenta" && <span className="block text-xs text-frutilla-osc">Pide la cuenta</span>}
+              {m.estado === "pide_cuenta" && <span className="block text-xs font-bold text-tinta">Pide la cuenta</span>}
             </span>
             {m.llamado_at && <span className="absolute right-2 top-2 h-3 w-3 animate-ping rounded-full bg-frutilla" aria-label="Llamando" />}
           </button>

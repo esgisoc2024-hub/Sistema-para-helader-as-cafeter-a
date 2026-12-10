@@ -16,9 +16,10 @@ export const enPlano = (m: Mesa) => m.sector_id !== null && m.pos_x !== null && 
 export const etiquetaMesa = (m: Mesa) => `Mesa ${m.numero}${m.nombre ? ` · ${m.nombre}` : ""}`;
 
 const COLOR_ESTADO = {
-  libre: "bg-menta text-white border-menta",
-  ocupada: "bg-limon text-tinta border-limon",
-  pide_cuenta: "bg-frutilla text-white border-frutilla-osc",
+  // Todo sale del color del local (--color-frutilla): libre = contorno, ocupada = lleno; pide la cuenta en oscuro.
+  libre: "bg-papel text-frutilla border-frutilla",
+  ocupada: "bg-frutilla text-white border-frutilla-osc",
+  pide_cuenta: "bg-tinta text-white border-tinta",
 } as const;
 
 function medida(mesas: Mesa[], margen: number, minCol: number, minFil: number) {
@@ -42,9 +43,9 @@ export function PestanasSector({ sectores, activo, onElegir, contar, extra }: {
         const sel = s.id === activo;
         return (
           <button key={s.id} role="tab" aria-selected={sel} onClick={() => onElegir(s.id)}
-            className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${sel ? "border-choco bg-choco text-white" : "border-borde bg-papel text-tinta hover:bg-crema"}`}>
+            className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${sel ? "border-frutilla bg-frutilla text-white" : "border-borde bg-papel text-tinta hover:bg-crema"}`}>
             {s.nombre}
-            {n > 0 && <span className={`rounded-full px-1.5 text-xs ${sel ? "bg-white/20" : "bg-limon/30"}`} title={`${n} ocupadas`}>{n}</span>}
+            {n > 0 && <span className={`rounded-full px-1.5 text-xs ${sel ? "bg-white/25" : "bg-frutilla/15 text-frutilla-osc"}`} title={`${n} ocupadas`}>{n}</span>}
           </button>
         );
       })}
@@ -80,14 +81,14 @@ export function PlanoVista({ mesas, elegida, onElegir, total }: {
       <div className="relative" style={{ width: cols * CELDA, height: fils * CELDA }}>
         {mesas.map((m) => (
           <button key={m.id} onClick={() => onElegir(m.id)} aria-label={`${etiquetaMesa(m)}: ${m.estado === "libre" ? "libre" : m.estado === "ocupada" ? "ocupada" : "pide la cuenta"}`}
-            className={`absolute flex flex-col items-center justify-center border-2 leading-none shadow-sm transition active:scale-95 ${m.forma === "redonda" ? "rounded-full" : "rounded-xl"} ${COLOR_ESTADO[m.estado]} ${elegida === m.id ? "ring-4 ring-choco/40" : ""}`}
+            className={`absolute flex flex-col items-center justify-center border-2 leading-none shadow-sm transition active:scale-95 ${m.forma === "redonda" ? "rounded-full" : "rounded-xl"} ${COLOR_ESTADO[m.estado]} ${elegida === m.id ? "ring-4 ring-frutilla/40" : ""}`}
             style={{ left: (m.pos_x! - x0) * CELDA + 3, top: (m.pos_y! - y0) * CELDA + 3, width: CELDA - 6, height: CELDA - 6 }}>
             <span className={`font-titulo ${CELDA < 46 ? "text-base" : "text-lg"}`}>{m.numero}</span>
             {m.estado !== "libre" && CELDA >= 44 && <span className="mt-0.5 text-[10px] font-bold">{m.estado === "pide_cuenta" ? "Cuenta" : precioCorto(total(m.id))}</span>}
             {m.llamado_at && (
               <span className="absolute -right-1.5 -top-1.5 h-4 w-4" aria-label="Llamando">
-                <span className="absolute inset-0 animate-ping rounded-full bg-frutilla" />
-                <span className="absolute inset-0 rounded-full bg-frutilla ring-2 ring-white" />
+                <span className="absolute inset-0 animate-ping rounded-full bg-limon" />
+                <span className="absolute inset-0 rounded-full bg-limon ring-2 ring-white" />
               </span>
             )}
           </button>
@@ -107,10 +108,10 @@ function precioCorto(n: number) {
 export function Referencias() {
   return (
     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-suave">
-      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-menta" /> Libre</span>
-      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-limon" /> Ocupada</span>
-      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-frutilla" /> Pide la cuenta</span>
-      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-full bg-frutilla ring-2 ring-white" /> Punto: te llama</span>
+      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded border-2 border-frutilla bg-papel" /> Libre</span>
+      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-frutilla" /> Ocupada</span>
+      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-tinta" /> Pide la cuenta</span>
+      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-full bg-limon ring-2 ring-white" /> Punto: te llama</span>
     </p>
   );
 }
@@ -304,7 +305,7 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
               <button key={m.id} aria-label={`${etiquetaMesa(m)}${elegida === m.id ? " (elegida)" : ""}`} aria-pressed={elegida === m.id}
                 onPointerDown={alApretar(m.id)} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={() => { arrastre.current = null; setFantasma(null); }}
                 onClick={(e) => { if (e.detail === 0) setElegida((x) => (x === m.id ? null : m.id)); }}
-                className={`absolute flex touch-none select-none items-center justify-center border-2 border-choco/70 bg-papel font-titulo text-lg shadow-sm ${m.forma === "redonda" ? "rounded-full" : "rounded-xl"} ${elegida === m.id ? "z-10 ring-4 ring-frutilla/50" : ""} ${fantasma?.id === m.id ? "opacity-30" : ""}`}
+                className={`absolute flex touch-none select-none items-center justify-center border-2 border-frutilla/70 bg-papel font-titulo text-lg shadow-sm ${m.forma === "redonda" ? "rounded-full" : "rounded-xl"} ${elegida === m.id ? "z-10 ring-4 ring-frutilla/50" : ""} ${fantasma?.id === m.id ? "opacity-30" : ""}`}
                 style={{ left: m.pos_x! * CELDA + 3, top: m.pos_y! * CELDA + 3, width: CELDA - 6, height: CELDA - 6, cursor: "grab" }}>
                 {m.numero}
               </button>
@@ -345,7 +346,7 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
               <div className="mt-1 grid grid-cols-2 gap-2">
                 {(["cuadrada", "redonda"] as const).map((f) => (
                   <button key={f} aria-pressed={mesa.forma === f} onClick={() => guardar(mesa.id, { forma: f })}
-                    className={`flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-sm font-bold capitalize ${mesa.forma === f ? "border-choco bg-choco text-white" : "border-borde bg-papel"}`}>
+                    className={`flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-sm font-bold capitalize ${mesa.forma === f ? "border-frutilla bg-frutilla text-white" : "border-borde bg-papel"}`}>
                     {f === "cuadrada" ? <Square aria-hidden size={16} /> : <Circle aria-hidden size={16} />} {f}
                   </button>
                 ))}
@@ -372,7 +373,7 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
                 <button key={m.id} aria-label={`${etiquetaMesa(m)}, sin ubicar`} aria-pressed={elegida === m.id}
                   onPointerDown={alApretar(m.id)} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={() => { arrastre.current = null; setFantasma(null); }}
                 onClick={(e) => { if (e.detail === 0) setElegida((x) => (x === m.id ? null : m.id)); }}
-                  className={`flex h-11 w-11 touch-none select-none items-center justify-center border-2 border-choco/70 bg-papel font-titulo ${m.forma === "redonda" ? "rounded-full" : "rounded-lg"} ${elegida === m.id ? "ring-4 ring-frutilla/50" : ""}`}>
+                  className={`flex h-11 w-11 touch-none select-none items-center justify-center border-2 border-frutilla/70 bg-papel font-titulo ${m.forma === "redonda" ? "rounded-full" : "rounded-lg"} ${elegida === m.id ? "ring-4 ring-frutilla/50" : ""}`}>
                   {m.numero}
                 </button>
               ))}
