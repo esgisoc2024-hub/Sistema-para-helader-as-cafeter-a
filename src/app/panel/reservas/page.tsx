@@ -486,18 +486,19 @@ function Ajustes({ inicial, direccion, onGuardado }: { inicial: ReservasConfig; 
         <section className="tarjeta p-5">
           <h2 className="font-extrabold">Tu link de reservas</h2>
           <p className="mt-1 text-sm text-suave">Ponelo en tu perfil de Google, en Instagram y donde quieras.</p>
-          {link ? (
+          {!inicial.activa ? (
+            <p className="mt-3 rounded-xl bg-crema p-3 text-sm text-suave">Las reservas están apagadas. Prendé la página de reservas y guardá: ahí te aparece tu link y el código para tu sitio.</p>
+          ) : link ? (
             <>
               <p className="mt-3 break-all rounded-xl bg-crema p-3 text-sm font-bold">{link}</p>
               <div className="mt-2 flex gap-2">
                 <button className="btn-secundario flex-1 px-3 py-2 text-sm" onClick={() => copiar(link, "link")}><Copy size={15} aria-hidden /> {copiado === "link" ? "¡Copiado!" : "Copiar"}</button>
                 <a className="btn-secundario flex-1 px-3 py-2 text-sm" href={link} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} aria-hidden /> Ver</a>
               </div>
-              {!inicial.activa && <p className="mt-2 text-xs text-suave">Prendé la página y guardá para que el link funcione.</p>}
             </>
           ) : <p className="mt-3 text-sm text-suave">Cargando…</p>}
         </section>
-        {iframe && (
+        {iframe && inicial.activa && (
           <section className="tarjeta p-5">
             <h2 className="font-extrabold">Para tu sitio web</h2>
             <p className="mt-1 text-sm text-suave">Pegá este código donde quieras que aparezcan las reservas.</p>
