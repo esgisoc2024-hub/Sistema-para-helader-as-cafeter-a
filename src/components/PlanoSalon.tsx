@@ -84,6 +84,7 @@ export function PlanoVista({ mesas, elegida, onElegir, total }: {
             className={`absolute flex flex-col items-center justify-center border-2 leading-none shadow-sm transition active:scale-95 ${m.forma === "redonda" ? "rounded-full" : "rounded-xl"} ${COLOR_ESTADO[m.estado]} ${elegida === m.id ? "ring-4 ring-frutilla/40" : ""}`}
             style={{ left: (m.pos_x! - x0) * CELDA + 3, top: (m.pos_y! - y0) * CELDA + 3, width: CELDA - 6, height: CELDA - 6 }}>
             <span className={`font-titulo ${CELDA < 46 ? "text-base" : "text-lg"}`}>{m.numero}</span>
+            {m.estado === "libre" && m.nombre && CELDA >= 44 && <span className="mt-0.5 block max-w-full truncate px-0.5 text-[9px] font-semibold">{m.nombre}</span>}
             {m.estado !== "libre" && CELDA >= 44 && <span className="mt-0.5 text-[10px] font-bold">{m.estado === "pide_cuenta" ? "Cuenta" : precioCorto(total(m.id))}</span>}
             {m.llamado_at && (
               <span className="absolute -right-1.5 -top-1.5 h-4 w-4" aria-label="Llamando">
@@ -123,6 +124,7 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
   const [activo, setActivo] = useState<string>(sectores[0]?.id ?? "");
   const [elegida, setElegida] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [aviso, setAviso] = useState("");
   const [nuevoSector, setNuevoSector] = useState<string | null>(sectores.length === 0 ? "Salón" : null);
   const [renombrar, setRenombrar] = useState<string | null>(null);
   const [nuevoNumero, setNuevoNumero] = useState("");
@@ -148,6 +150,7 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
       setLocal((l) => { const c = { ...l }; delete c[id]; return c; });
     }
     await onCambio();
+    return !error;
   }
 
   async function ubicar(id: string, x: number, y: number) {
@@ -305,9 +308,10 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
               <button key={m.id} aria-label={`${etiquetaMesa(m)}${elegida === m.id ? " (elegida)" : ""}`} aria-pressed={elegida === m.id}
                 onPointerDown={alApretar(m.id)} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={() => { arrastre.current = null; setFantasma(null); }}
                 onClick={(e) => { if (e.detail === 0) setElegida((x) => (x === m.id ? null : m.id)); }}
-                className={`absolute flex touch-none select-none items-center justify-center border-2 border-frutilla/70 bg-papel font-titulo text-lg shadow-sm ${m.forma === "redonda" ? "rounded-full" : "rounded-xl"} ${elegida === m.id ? "z-10 ring-4 ring-frutilla/50" : ""} ${fantasma?.id === m.id ? "opacity-30" : ""}`}
+                className={`absolute flex touch-none select-none items-center justify-center border-2 flex-col border-frutilla/70 bg-papel font-titulo text-lg leading-none shadow-sm ${m.forma === "redonda" ? "rounded-full" : "rounded-xl"} ${elegida === m.id ? "z-10 ring-4 ring-frutilla/50" : ""} ${fantasma?.id === m.id ? "opacity-30" : ""}`}
                 style={{ left: m.pos_x! * CELDA + 3, top: m.pos_y! * CELDA + 3, width: CELDA - 6, height: CELDA - 6, cursor: "grab" }}>
                 {m.numero}
+                {m.nombre && <span className="mt-0.5 block max-w-full truncate px-0.5 font-sans text-[9px] font-semibold text-suave">{m.nombre}</span>}
               </button>
             ))}
             {fantasma && (
@@ -321,7 +325,7 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
           {mesa ? (
             <div className="tarjeta p-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-titulo text-xl">Mesa {mesa.numero}</h3>
+                <h3 className="font-titulo text-xl">{etiquetaMesa(mesa)}</h3>
                 <button aria-label="Dejar de elegir" className="h-8 w-8 rounded-full border border-borde" onClick={() => setElegida(null)}><X aria-hidden size={16} className="mx-auto" /></button>
               </div>
               <form key={mesa.id} className="mt-3 space-y-3" onSubmit={(e) => {
@@ -330,7 +334,7 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
                 const numero = Number(f.get("numero"));
                 const nombre = String(f.get("nombre") ?? "").trim() || null;
                 if (!Number.isInteger(numero) || numero < 1) return setError("El número tiene que ser 1 o más.");
-                guardar(mesa.id, { numero, nombre });
+                guardar(mesa.id, { numero, nombre }).then((ok) => { if (ok) { setAviso("Guardado ✓"); setTimeout(() => setAviso(""), 2500); } });
               }}>
                 <div className="grid grid-cols-[5rem_1fr] gap-2">
                   <label className="text-sm font-semibold">Número
@@ -340,7 +344,8 @@ export function EditorPlano({ negocioId, mesas, sectores, onCambio, onListo }: {
                     <input name="nombre" maxLength={30} className="campo mt-1 w-full" placeholder="Ventana, Barra…" defaultValue={mesa.nombre ?? ""} />
                   </label>
                 </div>
-                <button className="btn-secundario w-full" type="submit">Guardar número y nombre</button>
+                <button className="btn-primario w-full" type="submit">Guardar número y nombre</button>
+                {aviso && <p role="status" className="text-center text-sm font-semibold text-menta">{aviso}</p>}
               </form>
               <p className="mt-4 text-sm font-semibold">Forma</p>
               <div className="mt-1 grid grid-cols-2 gap-2">
