@@ -92,6 +92,23 @@ createdb limites && psql -d limites -f supabase/tests/stub_supabase.sql \
   $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/limites.sql
 ```
 
+Reservas (agenda del local, mesa reservada, página pública y aislamiento entre locales; termina con `reservas: todo OK`), y la prueba de dos personas asignando la misma mesa a la vez:
+
+```bash
+createdb reservas && psql -d reservas -f supabase/tests/stub_supabase.sql \
+  $(for f in supabase/migrations/*.sql; do echo -f $f; done) -f supabase/tests/reservas.sql
+createdb simultaneas && psql -d simultaneas -f supabase/tests/stub_supabase.sql \
+  $(for f in supabase/migrations/*.sql; do echo -f $f; done) && DB=simultaneas bash supabase/tests/reservas_simultaneas.sh
+```
+
+## Reservas (Premium)
+
+- **Página pública** `mesamatch.com/reservar/<dirección-del-local>` (la misma dirección que usan los subdominios). El cliente elige personas, día y hora y pone su nombre; al final se abre el **WhatsApp del local** con el mensaje armado. Esa reserva no se guarda sola: el local confirma por WhatsApp.
+- `?embed=1` muestra la página para meterla en el sitio del local con un iframe (el código está en Reservas → Ajustes).
+- **Panel → Reservas**: agenda por día con personas por horario, filtros por estado (confirmada, asistió, no vino, cancelada), mesa opcional y carga manual. El dueño configura días, horarios, personas y anticipación en Ajustes.
+- La mesa asignada aparece **“Reservada 21:00”** en el plano y la lista desde 30 minutos antes. No cambia el estado de la mesa ni los pedidos.
+- Preparado para después (sin uso): seña, recordatorio del día anterior, referencia externa (Fudo) y estado `pendiente` para reservas web.
+
 
 ## Prueba gratis y suscripción
 

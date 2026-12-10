@@ -9,6 +9,7 @@ import type { MedioPago, Mesa, Pedido, Sector } from "@/lib/tipos";
 import { EditorPlano, PestanasSector, PlanoVista, Referencias, enPlano, etiquetaMesa } from "@/components/PlanoSalon";
 import { Map as IconoPlano } from "lucide-react";
 import { estiloMarca } from "@/lib/color";
+import { useMesasReservadas } from "@/lib/useMesasReservadas";
 
 const LISTA = "lista";
 
@@ -19,7 +20,9 @@ const ESTILO_MESA = {
 } as const;
 
 export default function Mesas() {
-  const { negocio, usuario } = usePanel();
+  const { negocio, usuario, suscripcion } = usePanel();
+  // Reservas (Premium): la mesa asignada se marca "Reservada" desde 30 minutos antes. No cambia su estado.
+  const reservadas = useMesasReservadas((suscripcion?.plan_vigente ?? negocio.plan) === "premium");
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [sectores, setSectores] = useState<Sector[]>([]);
   const [editando, setEditando] = useState(false);
@@ -106,8 +109,9 @@ export default function Mesas() {
 
       {actual !== LISTA && (
         <>
-          <PlanoVista mesas={mesas.filter((m) => enPlano(m) && m.sector_id === actual)} elegida={elegida} onElegir={setElegida} total={totalMesa} />
-          <Referencias />
+          <PlanoVista mesas={mesas.filter((m) => enPlano(m) && m.sector_id === actual)} elegida={elegida} onElegir={setElegida} total={totalMesa}
+            reservada={(id) => reservadas.get(id)?.hora} />
+          <Referencias conReservas={reservadas.size > 0} />
         </>
       )}
 
@@ -121,6 +125,11 @@ export default function Mesas() {
               {m.estado === "libre" ? "Libre" : precio(totalMesa(m.id))}
               {m.estado === "pide_cuenta" && <span className="block text-xs font-bold text-tinta">Pide la cuenta</span>}
             </span>
+            {reservadas.has(m.id) && (
+              <span className="mt-1 block w-fit rounded-full border border-frutilla bg-papel px-2 text-[11px] font-extrabold text-frutilla-osc">
+                Reservada {reservadas.get(m.id)!.hora}
+              </span>
+            )}
             {m.llamado_at && <span className="absolute right-2 top-2 h-3 w-3 animate-ping rounded-full bg-frutilla" aria-label="Llamando" />}
           </button>
         ))}
@@ -128,15 +137,15 @@ export default function Mesas() {
       {mesas.length === 0 && <p className="tarjeta p-6 text-center text-suave">No hay mesas. El dueño las crea en “Local y QR”.</p>}
 
       {mesa && (
-        <DetalleMesa mesa={mesa} pedidos={pedidos.filter((p) => p.mesa_id === mesa.id)} total={totalMesa(mesa.id)}
+        <DetalleMesa mesa={mesa} reserva={reservadas.get(mesa.id)} pedidos={pedidos.filter((p) => p.mesa_id === mesa.id)} total={totalMesa(mesa.id)}
           onCerrar={() => setElegida(null)} onCambio={cargar} />
       )}
     </div>
   );
 }
 
-function DetalleMesa({ mesa, pedidos, total, onCerrar, onCambio }: {
-  mesa: Mesa; pedidos: Pedido[]; total: number; onCerrar: () => void; onCambio: () => void;
+function DetalleMesa({ mesa, reserva, pedidos, total, onCerrar, onCambio }: {
+  mesa: Mesa; reserva?: { hora: string; nombre: string; personas: number }; pedidos: Pedido[]; total: number; onCerrar: () => void; onCambio: () => void;
 }) {
   const [cobrando, setCobrando] = useState(false);
   const [error, setError] = useState("");
@@ -173,6 +182,11 @@ function DetalleMesa({ mesa, pedidos, total, onCerrar, onCambio }: {
           <button onClick={onCerrar} aria-label="Cerrar" className="h-10 w-10 rounded-full border border-borde bg-papel">✕</button>
         </div>
 
+        {reserva && (
+          <p className="mt-4 rounded-2xl border border-frutilla bg-papel p-3 text-sm">
+            <b className="text-frutilla-osc">Reservada {reserva.hora}</b> · {reserva.nombre} · {reserva.personas} {reserva.personas === 1 ? "persona" : "personas"}
+          </p>
+        )}
         {mesa.llamado_at && (
           <button className="btn-primario mt-4 w-full" onClick={atendido}>
             Ya atendí el llamado ({minutosDesde(mesa.llamado_at)} min)

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen, ChartColumn, ChefHat, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
-  Gift, Plug, Receipt, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
+  Gift, Plug, Receipt, CalendarDays, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
 } from "lucide-react";
 import { useSesion } from "@/lib/useSesion";
 import { supabase } from "@/lib/supabase";
@@ -109,6 +109,7 @@ const MENU_MOSTRADOR: { href: string; texto: string; roles: Rol[] }[] = [
   { href: "/panel/mostrador", texto: "Mostrador", roles: ["mozo", "barra"] },
   { href: "/panel/barra", texto: "Barra", roles: ["mozo", "barra"] },
   { href: "/panel/mesas", texto: "Mesas", roles: ["mozo"] },
+  { href: "/panel/reservas", texto: "Reservas", roles: ["mozo"] },
 ];
 
 function PanelMostrador({ negocio, rol, suscripcion, onSalir, children }: {
@@ -117,7 +118,9 @@ function PanelMostrador({ negocio, rol, suscripcion, onSalir, children }: {
   const ruta = usePathname();
   // La pantalla de comandas se llama "Barra" o "Cocina" según el rubro.
   const sector = infoRubro(negocio.rubro).sector;
-  const menu = MENU_MOSTRADOR.filter((m) => m.roles.includes(rol))
+  // Reservas es del plan Premium: en Básico el mozo no la ve.
+  const premium = (suscripcion?.plan_vigente ?? negocio.plan) === "premium";
+  const menu = MENU_MOSTRADOR.filter((m) => m.roles.includes(rol) && (m.href !== "/panel/reservas" || premium))
     .map((m) => (m.href === "/panel/barra" ? { ...m, texto: sector } : m));
   const pendientes = usePendientes(negocio.id);
   return (
@@ -160,6 +163,7 @@ const MI_LOCAL: Item[] = [
   { href: "/panel/suscripcion", texto: "Mi plan", icono: CreditCard },
 ];
 const CLIENTES: Item[] = [
+  { href: "/panel/reservas", texto: "Reservas", icono: CalendarDays },
   { href: "/panel/club", texto: "Club del local", icono: Gift },
 ];
 const ADMINISTRACION: Item[] = [
