@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Printer, X } from "lucide-react";
+import { Bike, MessageCircle, Printer, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { imprimirComandas } from "@/lib/comandera";
+import { imprimirComandas, textoEntrega } from "@/lib/comandera";
+import { numeroWhatsapp } from "@/lib/club";
+import { mensajeError } from "@/lib/formato";
+import { estiloMarca } from "@/lib/color";
 import { infoRubro } from "@/lib/rubros";
 import { AjustesComandera, useAjustesComandera } from "@/components/AjustesComandera";
 import { hora, minutosDesde, textoOpciones } from "@/lib/formato";
@@ -23,6 +26,7 @@ export default function Barra() {
   const [ahora, setAhora] = useState(Date.now());
   const [verStock, setVerStock] = useState(false);
   const [verComandera, setVerComandera] = useState(false);
+  const [error, alertaError] = useState("");
   const comandera = useAjustesComandera();
   const sector = infoRubro(negocio.rubro).sector;
 
@@ -60,13 +64,19 @@ export default function Barra() {
     return () => { supabase().removeChannel(canal); clearInterval(respaldo); clearInterval(reloj); };
   }, [cargar, negocio.id]);
 
+  // Delivery: "Salió" lo deja en "para entregar" marcado en camino, hasta que se confirma la entrega.
+  async function marcarSalio(p: Pedido) {
+    setPedidos((l) => l.map((x) => (x.id === p.id ? { ...x, salio_at: new Date().toISOString() } : x)));
+    const { error } = await supabase().rpc("marcar_salio", { p_pedido: p.id });
+    if (error) { alertaError(mensajeError(error)); cargar(); }
+  }
   async function avanzar(p: Pedido, estado: EstadoPedido) {
     setPedidos((l) => l.map((x) => (x.id === p.id ? { ...x, estado } : x)).filter((x) => x.estado !== "entregado" && x.estado !== "cancelado"));
     await supabase().from("pedidos").update({ estado }).eq("id", p.id);
   }
 
   return (
-    <div>
+    <div style={estiloMarca(negocio.color)}>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="font-titulo text-2xl">Comandas</h1>
         <span className="text-sm text-suave">{pedidos.length} en curso</span>
@@ -85,6 +95,7 @@ export default function Barra() {
         </div>
       </div>
 
+      {error && <p role="alert" className="mb-3 text-sm text-frutilla-osc">{error}</p>}
       {verStock ? <StockRapido /> : (
         <div className="grid gap-4 md:grid-cols-3">
           {COLUMNAS.map((col) => {
@@ -107,7 +118,22 @@ export default function Barra() {
                           </p>
                         </div>
                         {p.origen === "mozo" && <p className="text-xs font-semibold uppercase text-suave">cargado por el mozo</p>}
-                        {p.origen === "mostrador" && <p className="text-xs font-semibold uppercase text-suave">para llevar · ya cobrado</p>}
+                        {p.origen === "mostrador" && (
+                          <p className={`text-xs font-semibold uppercase ${p.entrega === "delivery" ? "text-frutilla-osc" : "text-suave"}`}>
+                            {textoEntrega(p.entrega)} · ya cobrado
+                          </p>
+                        )}
+                        {p.origen === "mostrador" && p.cliente_nombre && (
+                          <div className="mt-1 rounded-xl bg-crema px-2.5 py-1.5 text-sm">
+                            <p className="font-bold">{p.cliente_nombre}{p.cliente_telefono && <span className="font-normal text-suave"> · {p.cliente_telefono}</span>}</p>
+                            {p.cliente_direccion && <p>{p.cliente_direccion}</p>}
+                          </div>
+                        )}
+                        {p.entrega === "delivery" && p.salio_at && (
+                          <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-menta/15 px-2.5 py-0.5 text-xs font-bold text-menta">
+                            <Bike aria-hidden size={14} /> En camino desde las {hora(p.salio_at)}
+                          </p>
+                        )}
                         <ul className="mt-2 space-y-1.5">
                           {p.items_pedido?.map((it) => (
                             <li key={it.id} className="leading-snug">
@@ -118,7 +144,18 @@ export default function Barra() {
                           ))}
                         </ul>
                         <div className="mt-3 flex gap-2">
-                          <button className="btn-primario flex-1 py-2.5" onClick={() => avanzar(p, col.siguiente)}>{col.accion}</button>
+                          {col.estado === "listo" && p.entrega === "delivery" && !p.salio_at ? (
+                            <button className="btn-primario flex-1 py-2.5" onClick={() => marcarSalio(p)}><Bike aria-hidden size={18} /> Salió</button>
+                          ) : (
+                            <button className="btn-primario flex-1 py-2.5" onClick={() => avanzar(p, col.siguiente)}>{col.accion}</button>
+                          )}
+                          {col.estado === "listo" && p.entrega === "delivery" && p.cliente_telefono && (
+                            <a className="btn-secundario px-3.5 py-2.5" target="_blank" rel="noopener noreferrer" title="Avisarle por WhatsApp"
+                              aria-label={`Avisarle a ${p.cliente_nombre} por WhatsApp`}
+                              href={`https://wa.me/${numeroWhatsapp(p.cliente_telefono)}?text=${encodeURIComponent(`¡Hola ${p.cliente_nombre ?? ""}! Tu pedido N° ${p.numero_ticket} de ${negocio.nombre} ya salió para tu casa.`)}`}>
+                              <MessageCircle aria-hidden size={18} />
+                            </a>
+                          )}
                           <button className="btn-secundario px-3.5 py-2.5" aria-label={`Imprimir comanda de ${p.origen === "mostrador" ? `mostrador ${p.numero_ticket}` : `mesa ${p.numero_mesa}`}`}
                             title="Imprimir comanda" onClick={() => imprimirComandas([p], negocio.nombre, comandera)}>
                             <Printer aria-hidden size={18} />

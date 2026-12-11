@@ -1,7 +1,8 @@
 export type Rol = "duenio" | "mozo" | "barra";
 export type EstadoPedido = "nuevo" | "preparando" | "listo" | "entregado" | "cancelado";
 export type EstadoMesa = "libre" | "ocupada" | "pide_cuenta";
-export type MedioPago = "efectivo" | "qr" | "tarjeta";
+export type MedioPago = "efectivo" | "qr" | "tarjeta" | "transferencia";
+export type Entrega = "aca" | "llevar" | "delivery";
 
 export interface Usuario { id: string; negocio_id: string; nombre: string; rol: Rol; usuario?: string | null }
 export interface Negocio { id: string; nombre: string; direccion: string | null; codigo_equipo: string; logo_url: string | null; color: string;
@@ -26,6 +27,9 @@ export interface Pedido {
   id: string; mesa_id: string | null; cuenta_id: string; numero_mesa: number | null; numero_ticket: number | null;
   estado: EstadoPedido; origen: "qr" | "mozo" | "mostrador";
   total: number; creado_at: string; preparando_at: string | null; listo_at: string | null; entregado_at: string | null;
+  // Solo mostrador: cómo se lo lleva, datos del cliente (delivery) y descuento.
+  entrega?: Entrega | null; cliente_nombre?: string | null; cliente_telefono?: string | null; cliente_direccion?: string | null;
+  salio_at?: string | null; descuento?: number; descuento_motivo?: string | null;
   items_pedido?: ItemPedido[];
 }
 
@@ -51,5 +55,7 @@ export interface EstadoMesaPublico {
 // Lo que devuelve carta_mostrador() para el personal: la misma carta, sin mesa.
 export interface CartaMostrador {
   negocio: string; logo_url: string | null; color: string | null;
+  // Llegan con la migración 20261211000029; antes de aplicarla no vienen.
+  usa_caja?: boolean; caja_abierta?: boolean; club?: boolean; mas_vendidos?: string[];
   categorias: { id: string; nombre: string; productos: ProductoPublico[] }[];
 }

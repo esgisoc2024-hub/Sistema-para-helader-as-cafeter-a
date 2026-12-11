@@ -33,7 +33,17 @@ export function mensajeError(e: unknown): string {
   if (m.includes("total_negativo")) return "Los descuentos superan el sueldo del mes.";
   if (m.includes("empleados_check") || m.includes("comision_valor")) return "El porcentaje de comisión no puede ser mayor a 100.";
   if (m.includes("pedido_vacio")) return "Agregá al menos un producto.";
-  if (m.includes("medio_invalido")) return "Elegí cómo paga: efectivo, QR o tarjeta.";
+  if (m.includes("medio_invalido")) return "Elegí cómo paga: efectivo, QR, tarjeta o transferencia.";
+  if (m.includes("caja_cerrada")) return "La caja está cerrada. Abrila para seguir vendiendo.";
+  if (m.startsWith("pagos_no_suman")) return "Lo que paga no da justo el total. Revisá los montos.";
+  if (m.includes("medio_repetido")) return "Elegí dos medios de pago distintos.";
+  if (m.includes("pagos_invalidos") || m.includes("monto_invalido")) return "Revisá los montos del pago.";
+  if (m.includes("faltan_datos_delivery")) return "Para el delivery completá nombre, WhatsApp y dirección.";
+  if (m.includes("descuento_invalido")) return "El descuento no puede ser mayor al total.";
+  if (m.includes("cupon_vencido")) return "Ese cupón ya venció.";
+  if (m.includes("tarjeta_incompleta")) return "A esa tarjeta del Club todavía le faltan sellos.";
+  if (m.includes("cupon_invalido")) return "Ese cupón no existe o el Club no está activo.";
+  if (m.includes("Could not find the function") && m.includes("cobrar_mostrador")) return "Falta activar la actualización del mostrador. Avisale al soporte de Mesa Match.";
   if (m.includes("mesa_invalida")) return "Este QR no corresponde a una mesa activa.";
   if (m.includes("codigo_invalido")) return "El código del equipo no existe. Pedíselo al dueño.";
   if (m.includes("demasiados_intentos")) return "Probaste demasiados códigos seguidos. Esperá unos 15 minutos y pedile el código correcto al dueño.";
