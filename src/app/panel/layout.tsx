@@ -13,7 +13,7 @@ import { PanelContexto } from "@/components/PanelContexto";
 import { Fondo } from "@/components/Fondo";
 import { AvisosSalon } from "@/components/AvisosSalon";
 import type { Negocio, Rol, Usuario } from "@/lib/tipos";
-import { diasTexto, fechaLarga, type MiSuscripcion } from "@/lib/suscripcion";
+import { NOMBRE_PLAN, diasTexto, fechaLarga, type MiSuscripcion } from "@/lib/suscripcion";
 import { infoRubro } from "@/lib/rubros";
 import { usePendientes } from "@/lib/usePendientes";
 import { MenuCuenta } from "@/components/MenuCuenta";
@@ -120,8 +120,11 @@ function PanelMostrador({ negocio, rol, suscripcion, onSalir, children }: {
   // La pantalla de comandas se llama "Barra" o "Cocina" según el rubro.
   const sector = infoRubro(negocio.rubro).sector;
   // Reservas es del plan Premium: en Básico el mozo no la ve.
-  const premium = (suscripcion?.plan_vigente ?? negocio.plan) === "premium";
-  const menu = MENU_MOSTRADOR.filter((m) => m.roles.includes(rol) && (m.href !== "/panel/reservas" || premium))
+  // En el plan de entrada no hay mesas.
+  const vigente = suscripcion?.plan_vigente ?? negocio.plan;
+  const premium = vigente === "premium";
+  const menu = MENU_MOSTRADOR.filter((m) => m.roles.includes(rol) && (m.href !== "/panel/reservas" || premium)
+    && (m.href !== "/panel/mesas" || vigente !== "inicial"))
     .map((m) => (m.href === "/panel/barra" ? { ...m, texto: sector } : m));
   const pendientes = usePendientes(negocio.id);
   return (
@@ -189,7 +192,9 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
   const [abierto, setAbierto] = useState(false);
   useEffect(() => { setAbierto(false); }, [ruta]);
   const mostrador = MOSTRADOR.some((r) => ruta.startsWith(r));
-  const premium = (suscripcion?.plan_vigente ?? negocio.plan) === "premium";
+  const vigente = suscripcion?.plan_vigente ?? negocio.plan;
+  const premium = vigente === "premium";
+  const sinMesas = vigente === "inicial";
   const enPrueba = suscripcion?.situacion === "prueba" || (suscripcion?.situacion === "gracia" && negocio.estado === "prueba");
   const pendientes = usePendientes(negocio.id);
   const totalPendientes = pendientes.comandas + pendientes.llamando;
@@ -197,7 +202,7 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
   const activo = (href: string) =>
     ruta.startsWith(href) || (ruta === "/panel/administracion" && href.endsWith("/resultado"));
 
-  const enlace = (it: Item, bloqueado = false) => {
+  const enlace = (it: Item, bloqueado = false, plan = NOMBRE_PLAN.premium) => {
     const Icono = it.icono;
     const on = activo(it.href);
     return (
@@ -208,7 +213,7 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
           <Icono aria-hidden size={18} strokeWidth={2} className="shrink-0" />
           <span className="flex-1">{it.texto}</span>
           <AvisoMenu href={it.href} pendientes={pendientes} />
-          {bloqueado && <Lock aria-label="Disponible en Premium" size={14} className="text-suave/70" />}
+          {bloqueado && <Lock aria-label={`Disponible en ${plan}`} size={14} className="text-suave/70" />}
         </Link>
       </li>
     );
@@ -223,16 +228,16 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
           : <span className="grid h-9 w-9 place-items-center rounded-lg bg-frutilla font-titulo text-lg text-white">{negocio.nombre.slice(0, 1)}</span>}
         <div className="min-w-0">
           <p className="truncate font-titulo text-base leading-tight">{negocio.nombre}</p>
-          <p className="text-xs text-suave">Plan {premium ? "Premium" : "Básico"}{enPrueba && " · prueba gratis"}</p>
+          <p className="text-xs text-suave">Plan {NOMBRE_PLAN[vigente]}{enPrueba && " · prueba gratis"}</p>
         </div>
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto px-3 py-3">
         <Grupo titulo="Operación">{OPERACION.map((i) => enlace(i.href === "/panel/barra" && infoRubro(negocio.rubro).sector === "Cocina"
-          ? { ...i, texto: "Cocina", icono: ChefHat } : i))}</Grupo>
+          ? { ...i, texto: "Cocina", icono: ChefHat } : i, sinMesas && i.href === "/panel/mesas", NOMBRE_PLAN.basico))}</Grupo>
         <Grupo titulo="Mi local">{MI_LOCAL.map((i) => enlace(i))}</Grupo>
-        <Grupo titulo="Clientes" marca={premium ? undefined : "Premium"}>{CLIENTES.map((i) => enlace(i, !premium))}</Grupo>
-        <Grupo titulo="Administración" marca={premium ? undefined : "Premium"}>{ADMINISTRACION.map((i) => enlace(i, !premium))}</Grupo>
+        <Grupo titulo="Clientes" marca={premium ? undefined : NOMBRE_PLAN.premium}>{CLIENTES.map((i) => enlace(i, !premium))}</Grupo>
+        <Grupo titulo="Administración" marca={premium ? undefined : NOMBRE_PLAN.premium}>{ADMINISTRACION.map((i) => enlace(i, !premium))}</Grupo>
         <Grupo titulo="Configuración">{CONFIGURACION.map((i) => enlace(i))}</Grupo>
       </div>
 

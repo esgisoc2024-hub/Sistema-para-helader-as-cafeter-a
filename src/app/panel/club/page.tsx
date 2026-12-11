@@ -1,5 +1,5 @@
 "use client";
-// Club del local (plan Premium): socios, tarjeta de sellos, promos para que vuelvan y validación de cupones.
+// Club del local (plan Mesa Match PRO): socios, tarjeta de sellos, promos para que vuelvan y validación de cupones.
 // Usa el color del local. Mientras el dueño no guarda, se ve el ejemplo de su rubro.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -31,13 +31,13 @@ export default function Club() {
       <section className="tarjeta mx-auto max-w-2xl p-6" style={estilo}>
         <p className="text-4xl" aria-hidden>🔒</p>
         <h1 className="mt-2 font-titulo text-3xl">Club del local</h1>
-        <p className="mt-1 text-suave">Disponible en el plan Premium. Hacé que tus clientes vuelvan.</p>
+        <p className="mt-1 text-suave">Disponible en el plan Mesa Match PRO. Hacé que tus clientes vuelvan.</p>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {INCLUYE.map(([t, d]) => (
             <li key={t} className="rounded-2xl bg-crema/80 p-3"><p className="font-extrabold">{t}</p><p className="text-sm text-suave">{d}</p></li>
           ))}
         </ul>
-        <Link href="/panel/suscripcion" className="btn-primario mt-5 inline-block">Pasarme a Premium</Link>
+        <Link href="/panel/suscripcion" className="btn-primario mt-5 inline-block">Pasarme a Mesa Match PRO</Link>
       </section>
     );
   }
@@ -79,7 +79,7 @@ function ClubPremium() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-titulo text-3xl">Club del local</h1>
-        <span className="rounded-full bg-choco px-3 py-1 text-xs font-extrabold text-white">Premium</span>
+        <span className="rounded-full bg-choco px-3 py-1 text-xs font-extrabold text-white">PRO</span>
         <label className="ml-auto flex items-center gap-2 text-sm font-bold">
           <input type="checkbox" checked={c.activo} onChange={(e) => cambiar("activo", e.target.checked)} className="h-5 w-5 accent-[var(--color-frutilla)]" />
           Club visible en la carta QR

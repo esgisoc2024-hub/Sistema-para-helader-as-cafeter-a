@@ -71,7 +71,7 @@ export const PLANTILLAS_BASE: Plantilla[] = [
 /** Qué significa cada variable (se muestra al editar). */
 export const AYUDA_VARIABLES: Record<string, string> = {
   nombre: "nombre de la persona", duenio: "nombre del dueño", negocio: "nombre del local", fecha: "fecha principal del aviso",
-  fecha_pausa: "fecha en que se pausa la carta", planes: "precios de los planes", plan: "plan (Básico o Premium)",
+  fecha_pausa: "fecha en que se pausa la carta", planes: "precios de los planes", plan: "plan (Mesa, Mesa Match o Mesa Match PRO)",
   email: "email del dueño", whatsapp: "WhatsApp del dueño, si lo cargó", estado_mp: "estado en Mercado Pago",
   hasta: "hasta cuándo sigue activo", enlace: "dirección del botón",
 };
@@ -79,7 +79,7 @@ export const AYUDA_VARIABLES: Record<string, string> = {
 /** Datos de ejemplo para la vista previa. */
 export const EJEMPLO: Record<string, string> = {
   nombre: "Dai", duenio: "Dai", negocio: "Heladería Desire", fecha: "14 de diciembre", fecha_pausa: "16 de diciembre",
-  planes: "Básico $29.900 o Premium $59.900 por mes", plan: "Premium", email: "dai@ejemplo.com", whatsapp: ", WhatsApp 11 5555-5555",
+  planes: "Mesa $39.900, Mesa Match $69.900 o Mesa Match PRO $109.900 por mes", plan: "Mesa Match PRO", email: "dai@ejemplo.com", whatsapp: ", WhatsApp 11 5555-5555",
   estado_mp: "cancelled", hasta: "el 30 de diciembre", enlace: "https://mesamatch.com",
 };
 

@@ -1,5 +1,5 @@
 "use client";
-// Sección Administración (plan Premium). Solo el dueño la ve en el menú.
+// Sección Administración (plan Mesa Match PRO). Solo el dueño la ve en el menú.
 import Link from "next/link";
 import { usePanel } from "@/components/PanelContexto";
 
@@ -26,7 +26,7 @@ export default function AdministracionLayout({ children }: { children: React.Rea
       <section className="tarjeta mx-auto max-w-2xl p-6">
         <p className="text-4xl" aria-hidden>🔒</p>
         <h1 className="mt-2 font-titulo text-3xl">Administración</h1>
-        <p className="mt-1 text-suave">Disponible en el plan Premium. Llevá las cuentas de tu local sin planillas aparte.</p>
+        <p className="mt-1 text-suave">Disponible en el plan Mesa Match PRO. Llevá las cuentas de tu local sin planillas aparte.</p>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {INCLUYE.map(([t, d]) => (
             <li key={t} className="rounded-2xl bg-crema/80 p-3">
@@ -35,7 +35,7 @@ export default function AdministracionLayout({ children }: { children: React.Rea
             </li>
           ))}
         </ul>
-        <Link href="/panel/suscripcion" className="btn-primario mt-5 inline-block">Pasarme a Premium</Link>
+        <Link href="/panel/suscripcion" className="btn-primario mt-5 inline-block">Pasarme a Mesa Match PRO</Link>
       </section>
     );
   }
