@@ -44,6 +44,11 @@ export function alCambiarAjustes(fn: () => void) {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/** "Para comer acá", "Para llevar" o "Delivery" (los pedidos de mostrador viejos no tienen tipo: eran para llevar). */
+export function textoEntrega(e: Pedido["entrega"]) {
+  return e === "aca" ? "Para comer acá" : e === "delivery" ? "Delivery" : "Para llevar";
+}
+
 export function tituloComanda(p: Pick<Pedido, "origen" | "numero_mesa" | "numero_ticket">) {
   return p.origen === "mostrador" ? `Mostrador N° ${p.numero_ticket ?? "-"}` : `Mesa ${p.numero_mesa ?? "-"}`;
 }
@@ -56,7 +61,9 @@ function htmlTicket(p: Pedido, local: string, copia: number, copias: number) {
       ${it.opciones.length ? `<div class="detalle">${esc(textoOpciones(it.opciones))}</div>` : ""}
       ${it.nota ? `<div class="nota">» ${esc(it.nota)}</div>` : ""}
     </div>`).join("");
-  const origen = p.origen === "mostrador" ? "Para llevar · ya cobrado" : p.origen === "mozo" ? "Cargado por el mozo" : "Pedido desde el QR";
+  const origen = p.origen === "mostrador" ? `${textoEntrega(p.entrega)} · ya cobrado` : p.origen === "mozo" ? "Cargado por el mozo" : "Pedido desde el QR";
+  const cliente = p.origen === "mostrador" && p.cliente_nombre
+    ? `<div class="cliente"><b>${esc(p.cliente_nombre)}</b>${p.cliente_telefono ? ` · ${esc(p.cliente_telefono)}` : ""}${p.cliente_direccion ? `<br>${esc(p.cliente_direccion)}` : ""}</div>` : "";
   const unidades = (p.items_pedido ?? []).reduce((s, it) => s + it.cantidad, 0);
   return `
   <section class="ticket">
@@ -65,6 +72,7 @@ function htmlTicket(p: Pedido, local: string, copia: number, copias: number) {
     <div class="mesa">${esc(tituloComanda(p))}</div>
     <div class="meta"><span>${hora(p.creado_at)}</span><span>#${esc(p.id.slice(0, 6).toUpperCase())}</span></div>
     <div class="meta">${origen}</div>
+    ${cliente}
     <hr>
     ${items}
     <hr>
@@ -98,18 +106,18 @@ export function htmlComandas(pedidos: Pedido[], local: string, a: AjustesComande
     .detalle { padding-left: 4ch; }
     .nota { padding-left: 4ch; font-weight: 700; text-transform: uppercase; }
     .pie { text-align: center; font-size: .9em; }
+    .cliente { margin-top: 1mm; padding: 1mm; border: 1px solid #000; }
   </style></head><body>${tickets}</body></html>`;
 }
 
-/** Imprime en un marco oculto, así la pantalla de comandas no se mueve. */
-export function imprimirComandas(pedidos: Pedido[], local: string, a: AjustesComandera = leerAjustes()) {
-  if (pedidos.length === 0) return;
+/** Imprime un HTML en un marco oculto, así la pantalla no se mueve. */
+export function imprimirHtml(html: string) {
   const marco = document.createElement("iframe");
   marco.setAttribute("aria-hidden", "true");
   marco.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
   document.body.appendChild(marco);
   const doc = marco.contentDocument!;
-  doc.open(); doc.write(htmlComandas(pedidos, local, a)); doc.close();
+  doc.open(); doc.write(html); doc.close();
   const quitar = () => setTimeout(() => marco.remove(), 1000);
   marco.contentWindow!.addEventListener("afterprint", quitar);
   setTimeout(() => {
@@ -117,6 +125,11 @@ export function imprimirComandas(pedidos: Pedido[], local: string, a: AjustesCom
     marco.contentWindow!.print();
     setTimeout(quitar, 60000); // por si el navegador no avisa "afterprint"
   }, 150);
+}
+
+export function imprimirComandas(pedidos: Pedido[], local: string, a: AjustesComandera = leerAjustes()) {
+  if (pedidos.length === 0) return;
+  imprimirHtml(htmlComandas(pedidos, local, a));
 }
 
 /** Pedido inventado para la hoja de prueba. */

@@ -64,6 +64,8 @@ createdb mostrador && psql -d mostrador -f supabase/tests/stub_supabase.sql \
 
 Termina con `MOSTRADOR OK` (los errores de `storage` son esperables: el stub no simula el almacenamiento de imágenes).
 
+El mostrador completo (dos medios de pago y transferencia, descuento y cupón del Club, para llevar y delivery, caja abierta en Premium) se prueba igual con `supabase/tests/mostrador_completo.sql` y termina con `MOSTRADOR COMPLETO OK`. Si hay que volver atrás su migración, está `supabase/revertir/20261211000029_mostrador_completo.sql`.
+
 La prueba gratis, la gracia y la suscripción con Mercado Pago tienen su propia prueba (termina con `SUSCRIPCION OK`):
 
 ```bash
