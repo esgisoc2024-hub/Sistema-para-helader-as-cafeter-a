@@ -19,6 +19,7 @@ export interface ReservasConfig {
 export interface Reserva {
   id: string; negocio_id: string; inicio: string; personas: number; nombre: string; telefono: string | null;
   email: string | null; notas: string | null; mesa_id: string | null; estado: EstadoReserva; origen: OrigenReserva; creado_at: string;
+  confirmacion_enviada_at?: string | null; recordatorio_enviado_at?: string | null;
 }
 
 /** Lo que devuelve reservas_local() para la página pública. */
@@ -26,6 +27,7 @@ export interface ReservasLocal {
   disponible: boolean; negocio: string; direccion?: string | null; logo_url: string | null; color: string | null;
   portada_url?: string | null; portada_tipo?: "imagen" | "video" | null;
   whatsapp?: string; dias?: number[]; franjas?: Franja[]; intervalo_min?: number;
+  duracion_min?: number; capacidad_turno?: number | null;
   min_personas?: number; max_personas?: number; anticipacion_min_horas?: number; anticipacion_max_dias?: number; mensaje?: string | null;
 }
 
@@ -128,6 +130,30 @@ export function personasPorHorario(reservas: Reserva[]) {
     m.set(h, (m.get(h) ?? 0) + r.personas);
   }
   return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+}
+
+/** Cuántas personas hay en la mesa a una hora: suma las reservas que se cruzan con ese horario (cada una dura `duracion` min). */
+export function ocupadasEn(fecha: string, hora: string, ocupacion: { inicio: string; personas: number }[], duracion: number) {
+  const t = new Date(instante(fecha, hora)).getTime();
+  const d = Math.max(duracion, 15) * 60_000;
+  return ocupacion.reduce((s, o) => (Math.abs(new Date(o.inicio).getTime() - t) < d ? s + o.personas : s), 0);
+}
+/** Lo mismo pero a partir de las reservas de la agenda (no cuenta canceladas ni "no vino"). */
+export const ocupacionDe = (reservas: Reserva[], excepto?: string) =>
+  reservas.filter((r) => r.id !== excepto && r.estado !== "cancelada" && r.estado !== "no_vino").map((r) => ({ inicio: r.inicio, personas: r.personas }));
+
+const nPersonas = (n: number) => (n === 1 ? "1 persona" : `${n} personas`);
+const primerNombre = (n: string) => n.trim().split(/\s+/)[0] ?? "";
+
+/** Mensaje que el local le manda al cliente para confirmar. */
+export function mensajeConfirmacion(local: string, r: Pick<Reserva, "nombre" | "personas" | "inicio">) {
+  return `¡Hola ${primerNombre(r.nombre)}! Te confirmamos tu reserva en ${local} para ${nPersonas(r.personas)} el ${fechaLarga(fechaAR(r.inicio)).toLowerCase()} a las ${horaAR(r.inicio)}. ¡Te esperamos!`;
+}
+/** Recordatorio para el mismo día o el día anterior. */
+export function mensajeRecordatorio(local: string, r: Pick<Reserva, "nombre" | "personas" | "inicio">, hoy = hoyAR()) {
+  const f = fechaAR(r.inicio);
+  const cuando = f === hoy ? "hoy" : f === sumarDias(hoy, 1) ? "mañana" : `el ${fechaLarga(f).toLowerCase()}`;
+  return `¡Hola ${primerNombre(r.nombre)}! Te recordamos tu reserva de ${cuando} en ${local} a las ${horaAR(r.inicio)} para ${nPersonas(r.personas)}. Si no podés venir, avisanos por acá. ¡Gracias!`;
 }
 
 export const urlReservas = (base: string, direccion: string) => `${base}/reservar/${direccion}`;
