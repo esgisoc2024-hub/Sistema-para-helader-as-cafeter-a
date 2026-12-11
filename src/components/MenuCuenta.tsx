@@ -1,10 +1,10 @@
 "use client";
 // Menú de la cuenta, arriba a la derecha del panel del dueño: Mi cuenta, Mi plan, Recomendá Mesa Match,
-// sitio web con EMUNÁ, Mis locales (solo la administradora) y Salir.
+// Tu equipo de marketing (EMUNÁ), Mis locales (solo la administradora) y Salir.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, CreditCard, Gift, Globe, LogOut, UserRound } from "lucide-react";
+import { Building2, ChevronDown, CreditCard, Gift, LogOut, Megaphone, UserRound } from "lucide-react";
 import type { Negocio, Usuario } from "@/lib/tipos";
 import { PORCENTAJE_EMUNA, PORCENTAJE_RECOMIENDA } from "@/lib/recomendaciones";
 
@@ -36,7 +36,7 @@ export function MenuCuenta({ negocio, usuario, esAdmin, onSalir, compacto = fals
       </button>
 
       {abierto && (
-        <div role="menu" className="absolute right-0 z-50 mt-2 w-72 animate-entrar rounded-2xl border border-borde bg-white p-2 shadow-xl">
+        <div role="menu" className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] animate-entrar rounded-2xl border border-borde bg-white p-2 shadow-xl">
           <div className="border-b border-borde px-3 pb-2 pt-1">
             <p className="truncate font-extrabold">{usuario.nombre}</p>
             <p className="truncate text-xs text-suave">Dueño/a de {negocio.nombre}</p>
@@ -49,9 +49,9 @@ export function MenuCuenta({ negocio, usuario, esAdmin, onSalir, compacto = fals
               <span className="flex-1">Recomendá Mesa Match</span>
               <span className="rounded-full bg-frutilla/10 px-2 py-0.5 text-xs font-extrabold text-frutilla-osc">{PORCENTAJE_RECOMIENDA}% off</span>
             </Link>
-            <Link role="menuitem" href="/panel/cuenta#sitio-web" className={item}>
-              <Globe aria-hidden size={18} />
-              <span className="flex-1">Tu sitio web con EMUNÁ</span>
+            <Link role="menuitem" href="/panel/cuenta#marketing" className={item}>
+              <Megaphone aria-hidden size={18} />
+              <span className="flex-1">Tu equipo de marketing</span>
               <span className="rounded-full bg-frutilla/10 px-2 py-0.5 text-xs font-extrabold text-frutilla-osc">{PORCENTAJE_EMUNA}% off</span>
             </Link>
             {esAdmin && <Link role="menuitem" href="/admin" className={item}><Building2 aria-hidden size={18} /> Mis locales</Link>}

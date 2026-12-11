@@ -1,9 +1,9 @@
 "use client";
 // Mi cuenta: datos del dueño y del local, "Recomendá Mesa Match" (código, link y a quién recomendó)
-// y el descuento en el sitio web con EMUNÁ.
+// y "Tu equipo de marketing" con EMUNÁ (sitio web, publicidad, branding y redes con descuento).
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Gift, Globe, MessageCircle } from "lucide-react";
+import { Check, Copy, Gift, Globe, Megaphone, MessageCircle, Palette, Smartphone } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { usePanel } from "@/components/PanelContexto";
 import { fechaCorta, mensajeError } from "@/lib/formato";
@@ -47,7 +47,7 @@ export default function MiCuenta() {
   const plan = (suscripcion?.plan_vigente ?? negocio.plan) === "premium" ? "Premium" : "Básico";
   const link = r ? enlaceRecomendacion(r.codigo) : "";
   const mensaje = r ? textoRecomendacion(negocio.nombre, r.codigo) : "";
-  const emuna = `Hola! Tengo el local ${negocio.nombre} en Mesa Match y quiero consultar por un sitio web con el ${PORCENTAJE_EMUNA}% de descuento.`;
+  const emuna = `Hola! Tengo el local ${negocio.nombre} en Mesa Match y quiero consultar por los servicios de marketing de EMUNÁ con el ${PORCENTAJE_EMUNA}% de descuento.`;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -135,18 +135,26 @@ export default function MiCuenta() {
         )}
       </section>
 
-      <section id="sitio-web" className="tarjeta mt-5 scroll-mt-20 p-5" aria-labelledby="t-sitio">
+      <section id="marketing" className="tarjeta mt-5 scroll-mt-20 p-5" aria-labelledby="t-marketing">
         <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-frutilla/10 text-frutilla"><Globe aria-hidden size={20} /></span>
-          <div>
-            <h2 id="t-sitio" className="text-lg font-extrabold">Tu sitio web con EMUNÁ · {PORCENTAJE_EMUNA}% off</h2>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-frutilla/10 text-frutilla"><Megaphone aria-hidden size={20} /></span>
+          <div className="min-w-0 flex-1">
+            <h2 id="t-marketing" className="text-lg font-extrabold">Tu equipo de marketing con EMUNÁ · {PORCENTAJE_EMUNA}% off</h2>
             <p className="mt-1 text-suave">
-              Si querés un sitio web propio para tu local, la agencia EMUNÁ te lo diseña con un {PORCENTAJE_EMUNA}% de descuento por ser cliente de Mesa Match.
+              Que tu local se vea y se llene. Por ser cliente de Mesa Match tenés {PORCENTAJE_EMUNA}% de descuento con la agencia EMUNÁ.
             </p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {SERVICIOS_EMUNA.map(({ icono: Icono, titulo, texto }) => (
+                <li key={titulo} className="flex items-start gap-2.5 rounded-2xl border border-borde p-3">
+                  <Icono aria-hidden size={18} className="mt-0.5 shrink-0 text-frutilla" />
+                  <span className="text-sm"><b className="block">{titulo}</b><span className="text-suave">{texto}</span></span>
+                </li>
+              ))}
+            </ul>
             {contacto && (
               <a href={`https://wa.me/${numeroWhatsapp(contacto)}?text=${encodeURIComponent(emuna)}`} target="_blank" rel="noreferrer"
-                className="btn-secundario mt-3 px-4 py-2 text-sm">
-                <MessageCircle aria-hidden size={16} /> Consultar por WhatsApp
+                className="btn-primario mt-4 px-4 py-2 text-sm">
+                <MessageCircle aria-hidden size={16} /> Quiero que me asesoren
               </a>
             )}
           </div>
@@ -155,6 +163,13 @@ export default function MiCuenta() {
     </div>
   );
 }
+
+const SERVICIOS_EMUNA = [
+  { icono: Globe, titulo: "Sitio web", texto: "Tu propia página, con tu carta y tus reservas." },
+  { icono: Megaphone, titulo: "Publicidad", texto: "Anuncios en Instagram y Facebook para tu zona." },
+  { icono: Palette, titulo: "Branding", texto: "Logo, colores e imagen de tu marca." },
+  { icono: Smartphone, titulo: "Redes sociales", texto: "Contenido y publicaciones para tu Instagram." },
+];
 
 function Dato({ titulo, valor }: { titulo: string; valor: React.ReactNode }) {
   return (
