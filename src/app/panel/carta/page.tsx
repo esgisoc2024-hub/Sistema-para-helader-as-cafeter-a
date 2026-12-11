@@ -7,12 +7,21 @@ import { usePanel } from "@/components/PanelContexto";
 import { SubirImagen } from "@/components/SubirImagen";
 import { borrarImagen } from "@/lib/imagenes";
 import type { Categoria, GrupoOpciones, Opcion, Producto, ProductoGrupo } from "@/lib/tipos";
+import { ImportarCarta } from "@/components/ImportarCarta";
+import { AjustarPrecios } from "@/components/AjustarPrecios";
+import { FileUp, Lock, Percent } from "lucide-react";
+import Link from "next/link";
 
 type Vinculo = { activo: boolean; minimo: number; maximo: number };
-type Edicion = Partial<Producto> & { categoria_id: string; vinculos: Record<string, Vinculo> };
+type Edicion = Partial<Producto> & { categoria_id: string; vinculos: Record<string, Vinculo>; costo?: number };
 
 export default function Carta() {
-  const { negocio } = usePanel();
+  const { negocio, suscripcion } = usePanel();
+  // El costo y el margen son Premium (igual que "Precios y márgenes").
+  const premium = (suscripcion?.plan_vigente ?? negocio.plan) === "premium" && suscripcion?.situacion !== "vencida";
+  const [costos, setCostos] = useState<Record<string, number>>({});
+  const [modal, setModal] = useState<"importar" | "precios" | null>(null);
+  const [aviso, setAviso] = useState("");
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [grupos, setGrupos] = useState<GrupoOpciones[]>([]);
@@ -34,7 +43,11 @@ export default function Carta() {
     ]);
     setCategorias(c.data ?? []); setProductos(p.data ?? []); setGrupos(g.data ?? []);
     setOpciones(o.data ?? []); setVinculos(v.data ?? []);
-  }, []);
+    if (premium) {
+      const k = await sb.from("producto_costos").select("producto_id, costo");
+      setCostos(Object.fromEntries((k.data ?? []).map((x) => [x.producto_id as string, Number(x.costo)])));
+    }
+  }, [premium]);
   useEffect(() => { cargar(); }, [cargar]);
 
   async function ejecutar(promesa: PromiseLike<{ error: unknown }>) {
@@ -51,7 +64,7 @@ export default function Carta() {
       const actual = vinculos.find((x) => x.producto_id === p.id && x.grupo_id === g.id);
       v[g.id] = actual ? { activo: true, minimo: actual.minimo, maximo: actual.maximo } : { activo: false, minimo: 1, maximo: 1 };
     }
-    setEditando({ disponible: true, ...p, vinculos: v });
+    setEditando({ disponible: true, ...p, vinculos: v, costo: p.id ? costos[p.id] : undefined });
   }
 
   async function guardarProducto(e: React.FormEvent) {
@@ -73,6 +86,12 @@ export default function Carta() {
       : await sb.from("productos").insert(datos).select("id").single();
     if (res.error || !res.data) return setError(mensajeError(res.error));
     const id = res.data.id as string;
+    if (premium && editando.costo !== (editando.id ? costos[editando.id] : undefined)) {
+      const k = editando.costo === undefined
+        ? await sb.from("producto_costos").delete().eq("producto_id", id)
+        : await sb.from("producto_costos").upsert({ producto_id: id, negocio_id: negocio.id, costo: editando.costo, updated_at: new Date().toISOString() });
+      if (k.error) return setError(mensajeError(k.error));
+    }
     const fotoAnterior = productos.find((p) => p.id === id)?.foto_url;
     if (fotoAnterior && fotoAnterior !== datos.foto_url) borrarImagen(fotoAnterior);
     // Reemplaza los grupos de opciones del producto por los marcados.
@@ -96,7 +115,16 @@ export default function Carta() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div>
-        <h1 className="mb-4 font-titulo text-2xl">Carta</h1>
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <h1 className="flex-1 font-titulo text-2xl">Carta</h1>
+          <button className="btn-secundario px-4 py-2 text-sm" onClick={() => { setAviso(""); setModal("importar"); }}>
+            <FileUp aria-hidden size={16} /> Cargar en bloque
+          </button>
+          <button className="btn-secundario px-4 py-2 text-sm" disabled={!productos.length} onClick={() => { setAviso(""); setModal("precios"); }}>
+            <Percent aria-hidden size={16} /> Cambiar precios
+          </button>
+        </div>
+        {aviso && <p role="status" className="mb-3 rounded-xl bg-papel p-3 text-sm font-bold shadow-sm">{aviso}</p>}
         {error && <p role="alert" className="mb-3 rounded-xl bg-frutilla/10 p-3 text-sm text-frutilla-osc">{error}</p>}
         <div className="space-y-6">
           {categorias.map((c) => (
@@ -114,7 +142,13 @@ export default function Carta() {
                     <div className="min-w-0 flex-1">
                       <p className={`font-semibold ${p.disponible ? "" : "text-suave line-through"}`}>{p.nombre}</p>
                       <p className="text-sm text-suave">
-                        {precio(p.precio)}{resumenGrupos(p.id) && ` · ${resumenGrupos(p.id)}`}{!p.disponible && " · sin stock"}
+                        {precio(p.precio)}
+                        {premium && costos[p.id] !== undefined && Number(p.precio) > 0 && (
+                          <span className={margenPct(p.precio, costos[p.id]) < (negocio.margen_minimo ?? 50) ? "font-bold text-frutilla-osc" : ""}>
+                            {` · margen ${margenPct(p.precio, costos[p.id])}%`}
+                          </span>
+                        )}
+                        {resumenGrupos(p.id) && ` · ${resumenGrupos(p.id)}`}{!p.disponible && " · sin stock"}
                       </p>
                     </div>
                     <button className="text-sm font-semibold text-frutilla" onClick={() => abrirProducto(p)}>Editar</button>
@@ -151,6 +185,16 @@ export default function Carta() {
         </form>
       </aside>
 
+      {modal === "importar" && (
+        <ImportarCarta premium={premium} onCerrar={() => setModal(null)}
+          existentes={productos.map((p) => ({ nombre: p.nombre, categoria: categorias.find((c) => c.id === p.categoria_id)?.nombre ?? "" }))}
+          onListo={(r) => { setModal(null); setAviso(`Listo: ${r}.`); cargar(); }} />
+      )}
+      {modal === "precios" && (
+        <AjustarPrecios categorias={categorias} productos={productos} onCerrar={() => setModal(null)}
+          onListo={(r) => { setModal(null); setAviso(r); cargar(); }} />
+      )}
+
       {editando && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-tinta/30 p-4" onClick={() => setEditando(null)}>
           <form onSubmit={guardarProducto} onClick={(e) => e.stopPropagation()} className="tarjeta max-h-[90dvh] w-full max-w-md overflow-y-auto bg-crema p-5">
@@ -171,6 +215,32 @@ export default function Carta() {
                   {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                 </select>
               </div>
+            </div>
+
+            <div className="mt-3 rounded-xl border border-borde p-3">
+              {premium ? (
+                <div className="grid grid-cols-2 items-end gap-3">
+                  <div>
+                    <label className="etiqueta" htmlFor="p-costo">Costo ($)</label>
+                    <input id="p-costo" type="number" min={0} step="1" inputMode="numeric" className="campo" placeholder="Opcional" value={editando.costo ?? ""}
+                      onChange={(e) => setEditando({ ...editando, costo: e.target.value === "" ? undefined : Number(e.target.value) })} />
+                  </div>
+                  <div className="pb-2 text-sm">
+                    {editando.costo !== undefined && Number(editando.precio) > 0 ? (
+                      <>
+                        <p className="text-suave">Te queda</p>
+                        <p className={`text-lg font-extrabold ${margenPct(Number(editando.precio), editando.costo) < (negocio.margen_minimo ?? 50) ? "text-frutilla-osc" : ""}`}>
+                          {precio(Number(editando.precio) - editando.costo)} · {margenPct(Number(editando.precio), editando.costo)}%
+                        </p>
+                      </>
+                    ) : <p className="text-suave">Cargá el costo para ver cuánto te queda.</p>}
+                  </div>
+                </div>
+              ) : (
+                <p className="flex items-center gap-2 text-sm text-suave">
+                  <Lock aria-hidden size={14} /> Costo y margen por producto en el plan <Link href="/panel/suscripcion" className="underline">Premium</Link>.
+                </p>
+              )}
             </div>
 
             {grupos.length > 0 && (
@@ -278,4 +348,9 @@ function GrupoEditor({ grupo, opciones, negocioId, ejecutar }: {
       </form>
     </section>
   );
+}
+
+/** Margen sobre el precio de venta, en %, con un decimal. */
+function margenPct(precioVenta: number, costo: number) {
+  return Math.round(((Number(precioVenta) - costo) / Number(precioVenta)) * 1000) / 10;
 }

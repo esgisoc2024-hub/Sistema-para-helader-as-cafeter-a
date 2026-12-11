@@ -54,6 +54,10 @@ export function mensajeError(e: unknown): string {
   if (m.includes("email_invalido")) return "Revisá el email.";
   if (m.includes("falta_nombre")) return "Escribí tu nombre.";
   if (m.includes("club_config") || m.includes("promo_codigo")) return "Revisá los datos del club: el código va de 3 a 20 letras o números y ningún texto puede quedar vacío.";
+  if (m.includes("importar_fila_invalida")) return "Hay una fila con datos inválidos (nombre, categoría o precio). Revisala.";
+  if (m.includes("importar_vacio")) return "No hay productos para cargar.";
+  if (m.includes("importar_demasiadas")) return "Se pueden cargar hasta 500 productos por vez.";
+  if (m.includes("ajuste_invalido")) return "Revisá el cambio de precios: porcentaje entre -50 y 300 y un redondeo válido.";
   if (m.includes("codigo_recomendacion_invalido")) return "Ese código de recomendación no existe. Revisalo.";
   if (m.includes("codigo_recomendacion_propio")) return "Ese es el código de tu propio local.";
   if (m.includes("ya_tiene_recomendacion")) return "Tu local ya tiene cargado quién lo recomendó.";
