@@ -4,7 +4,7 @@
 // La pestaña Ajustes (solo el dueño) prende la página pública y define días, horarios y personas.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, Copy, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
+import { BellRing, Check, CalendarDays, ChevronLeft, ChevronRight, Copy, ExternalLink, MessageCircle, Pencil, Plus, Trash2, X } from "lucide-react";
 import { usePanel } from "@/components/PanelContexto";
 import { supabase } from "@/lib/supabase";
 import { estiloMarca } from "@/lib/color";
@@ -13,8 +13,8 @@ import { urlPublica } from "@/lib/url";
 import { etiquetaMesa } from "@/components/PlanoSalon";
 import type { Mesa } from "@/lib/tipos";
 import {
-  CONFIG_INICIAL, DIAS_CORTOS, ESTADOS, ORIGENES, TEXTO_ESTADO, fechaAR, fechaLarga, horaAR, horariosDe, hoyAR, instante,
-  personasPorHorario, sumarDias, urlReservas, type EstadoReserva, type OrigenReserva, type Reserva, type ReservasConfig,
+  CONFIG_INICIAL, DIAS_CORTOS, ESTADOS, ORIGENES, TEXTO_ESTADO, enlaceReservaWhatsapp, fechaAR, fechaLarga, horaAR, horariosDe, hoyAR, instante,
+  mensajeConfirmacion, mensajeRecordatorio, ocupacionDe, ocupadasEn, sumarDias, urlReservas, type EstadoReserva, type OrigenReserva, type Reserva, type ReservasConfig,
 } from "@/lib/reservas";
 
 const INCLUYE = [
@@ -95,6 +95,7 @@ function ReservasPremium() {
 
 function Agenda({ config, direccion }: { config: ReservasConfig | null; direccion: string | null }) {
   const [fecha, setFecha] = useState(hoyAR());
+  const { negocio } = usePanel();
   const [reservas, setReservas] = useState<Reserva[]>([]);
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [filtro, setFiltro] = useState<EstadoReserva | "todas">("todas");
@@ -122,7 +123,14 @@ function Agenda({ config, direccion }: { config: ReservasConfig | null; direccio
   }
 
   const visibles = reservas.filter((r) => filtro === "todas" || r.estado === filtro);
-  const porHorario = personasPorHorario(reservas);
+  // Personas sentadas a cada hora de llegada: suma las reservas que se cruzan (cada una dura lo que dice Ajustes).
+  const duracion = config?.duracion_min ?? 90;
+  const ocupacion = ocupacionDe(reservas);
+  const porHorario = [...new Set(ocupacion.map((o) => horaAR(o.inicio)))].sort()
+    .map((h) => [h, ocupadasEn(fecha, h, ocupacion, duracion)] as const);
+  const capacidad = config?.capacidad_turno ?? null;
+  const puedeRecordar = fecha === hoy || fecha === sumarDias(hoy, 1);
+  const avisar = (r: Reserva, campo: "confirmacion_enviada_at" | "recordatorio_enviado_at") => cambiar(r, { [campo]: new Date().toISOString() });
   const activas = reservas.filter((r) => r.estado === "confirmada" || r.estado === "pendiente" || r.estado === "asistio");
   const totalPersonas = activas.reduce((s, r) => s + r.personas, 0);
   const mesaDe = (id: string | null) => mesas.find((m) => m.id === id);
@@ -152,16 +160,16 @@ function Agenda({ config, direccion }: { config: ReservasConfig | null; direccio
           <p className="font-titulo text-3xl">{activas.length} <span className="text-base text-suave">· {totalPersonas} personas</span></p>
         </div>
         <div className="tarjeta p-4">
-          <p className="mb-2 text-sm text-suave">Personas por horario{config?.capacidad_turno ? ` (capacidad ${config.capacidad_turno})` : ""}</p>
+          <p className="mb-2 text-sm text-suave">Personas en el salón por horario{capacidad ? ` (capacidad ${capacidad})` : ""}</p>
           {porHorario.length === 0
             ? <p className="text-sm text-suave">Sin reservas este día.</p>
             : <div className="flex flex-wrap gap-2">
                 {porHorario.map(([h, n]) => {
-                  const lleno = config?.capacidad_turno ? n >= config.capacidad_turno : false;
+                  const lleno = capacidad ? n >= capacidad : false;
                   return (
                     <span key={h} className={`rounded-xl border px-3 py-1.5 text-sm ${lleno ? "border-frutilla bg-frutilla text-white" : "border-borde bg-papel"}`}
                       title={lleno ? "Llegaste a la capacidad del turno" : undefined}>
-                      <b>{h}</b> · {n} {n === 1 ? "persona" : "personas"}
+                      <b>{h}</b> · {n} {n === 1 ? "persona" : "personas"}{lleno && " · Lleno"}
                     </span>
                   );
                 })}
@@ -229,6 +237,24 @@ function Agenda({ config, direccion }: { config: ReservasConfig | null; direccio
                   )}
                   <button aria-label={`Editar reserva de ${r.nombre}`} className="grid h-9 w-9 place-items-center rounded-full border border-borde bg-papel" onClick={() => setEditando(r)}><Pencil size={15} /></button>
                 </div>
+                {r.telefono && !apagada && (
+                  <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-borde pt-3">
+                    {r.confirmacion_enviada_at
+                      ? <span className="inline-flex items-center gap-1 rounded-full bg-menta/15 px-3 py-1.5 text-sm font-bold text-menta"><Check size={14} aria-hidden /> Confirmación enviada</span>
+                      : <a href={enlaceReservaWhatsapp(r.telefono, mensajeConfirmacion(negocio.nombre, r))} target="_blank" rel="noopener noreferrer"
+                          onClick={() => avisar(r, "confirmacion_enviada_at")}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-frutilla px-3 py-1.5 text-sm font-bold text-white">
+                          <MessageCircle size={15} aria-hidden /> Confirmar por WhatsApp
+                        </a>}
+                    {puedeRecordar && (r.recordatorio_enviado_at
+                      ? <span className="inline-flex items-center gap-1 rounded-full bg-menta/15 px-3 py-1.5 text-sm font-bold text-menta"><Check size={14} aria-hidden /> Recordatorio enviado</span>
+                      : <a href={enlaceReservaWhatsapp(r.telefono, mensajeRecordatorio(negocio.nombre, r, hoy))} target="_blank" rel="noopener noreferrer"
+                          onClick={() => avisar(r, "recordatorio_enviado_at")}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-frutilla bg-papel px-3 py-1.5 text-sm font-bold text-frutilla-osc">
+                          <BellRing size={15} aria-hidden /> Recordar
+                        </a>)}
+                  </div>
+                )}
                 {mesa && <p className="w-full text-xs text-suave sm:hidden">Mesa: {etiquetaMesa(mesa)}</p>}
               </li>
             );
@@ -237,15 +263,15 @@ function Agenda({ config, direccion }: { config: ReservasConfig | null; direccio
       )}
 
       {editando && (
-        <FormReserva reserva={editando === "nueva" ? null : editando} fecha={fecha} mesas={mesas} config={config}
+        <FormReserva reserva={editando === "nueva" ? null : editando} fecha={fecha} mesas={mesas} config={config} reservasDelDia={reservas}
           onCerrar={() => setEditando(null)} onGuardado={() => { setEditando(null); cargar(); }} />
       )}
     </div>
   );
 }
 
-function FormReserva({ reserva, fecha, mesas, config, onCerrar, onGuardado }: {
-  reserva: Reserva | null; fecha: string; mesas: Mesa[]; config: ReservasConfig | null; onCerrar: () => void; onGuardado: () => void;
+function FormReserva({ reserva, fecha, mesas, config, reservasDelDia, onCerrar, onGuardado }: {
+  reserva: Reserva | null; fecha: string; mesas: Mesa[]; config: ReservasConfig | null; reservasDelDia: Reserva[]; onCerrar: () => void; onGuardado: () => void;
 }) {
   const { negocio, usuario } = usePanel();
   const [f, setF] = useState({
@@ -263,6 +289,11 @@ function FormReserva({ reserva, fecha, mesas, config, onCerrar, onGuardado }: {
   const [guardando, setGuardando] = useState(false);
   const sugeridos = useMemo(() => (config ? horariosDe(config.franjas, config.intervalo_min) : []), [config]);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF({ ...f, [k]: v });
+  // Aviso de turno lleno (no frena: el local decide). Solo con las reservas del día que se está mirando en la agenda.
+  const cap = config?.capacidad_turno ?? null;
+  const ocupacion = f.fecha === fecha ? ocupacionDe(reservasDelDia, reserva?.id) : null;
+  const yaHay = (h: string) => (ocupacion ? ocupadasEn(f.fecha, h, ocupacion, config?.duracion_min ?? 90) : 0);
+  const llenoEn = (h: string) => !!cap && yaHay(h) + f.personas > cap;
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
@@ -309,10 +340,15 @@ function FormReserva({ reserva, fecha, mesas, config, onCerrar, onGuardado }: {
           {sugeridos.length > 0 && (
             <div className="flex flex-wrap gap-1.5" aria-label="Horarios del local">
               {sugeridos.map((h) => (
-                <button type="button" key={h} onClick={() => set("hora", h)}
-                  className={`rounded-lg border px-2 py-1 text-xs font-bold ${f.hora === h ? "border-frutilla bg-frutilla text-white" : "border-borde bg-papel"}`}>{h}</button>
+                <button type="button" key={h} onClick={() => set("hora", h)} title={llenoEn(h) ? "Turno lleno" : undefined}
+                  className={`rounded-lg border px-2 py-1 text-xs font-bold ${f.hora === h ? "border-frutilla bg-frutilla text-white" : llenoEn(h) ? "border-borde bg-borde/60 text-suave line-through" : "border-borde bg-papel"}`}>{h}</button>
               ))}
             </div>
+          )}
+          {cap && /^\d{2}:\d{2}$/.test(f.hora) && llenoEn(f.hora) && (
+            <p role="status" className="rounded-2xl bg-rubor p-3 text-sm text-frutilla-osc">
+              Ojo: a las {f.hora} ya hay {yaHay(f.hora)} {yaHay(f.hora) === 1 ? "persona" : "personas"} y la capacidad es {cap}. Podés cargarla igual.
+            </p>
           )}
           <div className="grid grid-cols-2 gap-3">
             <div><label className="etiqueta" htmlFor="r-personas">Personas</label>
@@ -447,7 +483,7 @@ function Ajustes({ inicial, direccion, onGuardado }: { inicial: ReservasConfig; 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div><label className="etiqueta" htmlFor="a-int">Turnos cada</label>
               <select id="a-int" className="campo" value={c.intervalo_min} onChange={num("intervalo_min")}>
-                {[15, 30, 60].map((n) => <option key={n} value={n}>{n === 60 ? "1 hora" : `${n} minutos`}</option>)}
+                {[15, 30, 60, 90, 120].map((n) => <option key={n} value={n}>{n === 60 ? "1 hora" : n === 90 ? "1 h 30" : n === 120 ? "2 horas" : `${n} minutos`}</option>)}
               </select></div>
             <div><label className="etiqueta" htmlFor="a-dur">Cada reserva dura (minutos)</label>
               <input id="a-dur" type="number" min={30} max={360} step={15} className="campo" value={c.duracion_min} onChange={num("duracion_min")} /></div>
@@ -469,7 +505,7 @@ function Ajustes({ inicial, direccion, onGuardado }: { inicial: ReservasConfig; 
             <div><label className="etiqueta" htmlFor="a-amax">Hasta cuántos días antes</label>
               <input id="a-amax" type="number" min={1} max={365} className="campo" value={c.anticipacion_max_dias} onChange={num("anticipacion_max_dias")} /></div>
           </div>
-          <p className="mt-2 text-xs text-suave">La capacidad por turno no frena reservas: en la agenda te avisa cuando un horario se llena.</p>
+          <p className="mt-2 text-xs text-suave">Capacidad por turno: cuántas personas entran a la vez. En tu página de reservas solo se ofrecen los horarios con lugar, y en la agenda te avisa cuando un turno se llena (vos podés cargar igual).</p>
           <label className="etiqueta mt-4" htmlFor="a-msj">Mensaje en la página (opcional)</label>
           <textarea id="a-msj" className="campo" rows={2} maxLength={300} placeholder="Ej: Tolerancia de 15 minutos. Para grupos de más de 10, escribinos."
             value={c.mensaje ?? ""} onChange={(e) => cambiar("mensaje", e.target.value)} />

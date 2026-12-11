@@ -10,7 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { estiloMarca } from "@/lib/color";
 import { Fondo } from "@/components/Fondo";
 import {
-  enlaceReservaWhatsapp, fechaCorta, fechaLarga, fechasDisponibles, horariosDisponibles, mensajeReserva, type ReservasLocal,
+  enlaceReservaWhatsapp, fechaCorta, fechaLarga, fechasDisponibles, horariosDisponibles, mensajeReserva, ocupadasEn, type ReservasLocal,
 } from "@/lib/reservas";
 
 type Paso = 1 | 2 | 3 | 4;
@@ -27,6 +27,8 @@ export default function Reservar({ params }: { params: Promise<{ direccion: stri
   const [nombre, setNombre] = useState("");
   const [notas, setNotas] = useState("");
   const [enviado, setEnviado] = useState(false);
+  // Personas ya anotadas en la agenda del local para ese día (sin nombres): sirve para no ofrecer turnos llenos.
+  const [ocupacion, setOcupacion] = useState<{ fecha: string; datos: { inicio: string; personas: number }[] } | null>(null);
 
   useEffect(() => {
     supabase().rpc("reservas_local", { p_direccion: direccion }).then(({ data, error }) => {
@@ -37,7 +39,23 @@ export default function Reservar({ params }: { params: Promise<{ direccion: stri
   }, [direccion]);
 
   const fechas = useMemo(() => (local?.disponible ? fechasDisponibles(local) : []), [local]);
-  const horarios = useMemo(() => (local?.disponible && fecha ? horariosDisponibles(local, fecha) : []), [local, fecha]);
+  const conTope = !!local?.disponible && !!local.capacidad_turno;
+  useEffect(() => {
+    if (!conTope || !fecha) return;
+    let vigente = true;
+    supabase().rpc("reservas_ocupacion", { p_direccion: direccion, p_fecha: fecha }).then(({ data, error }) => {
+      if (vigente) setOcupacion({ fecha, datos: error ? [] : ((data ?? []) as { inicio: string; personas: number }[]) });
+    });
+    return () => { vigente = false; };
+  }, [conTope, direccion, fecha]);
+  const cargandoLugar = conTope && ocupacion?.fecha !== fecha;
+  const horarios = useMemo(() => {
+    if (!local?.disponible || !fecha) return [];
+    const todos = horariosDisponibles(local, fecha);
+    if (!local.capacidad_turno || ocupacion?.fecha !== fecha) return todos;
+    const cap = local.capacidad_turno;
+    return todos.filter((h) => ocupadasEn(fecha, h, ocupacion.datos, local.duracion_min ?? 90) + personas <= cap);
+  }, [local, fecha, ocupacion, personas]);
   useEffect(() => { if (!fecha && fechas.length) setFecha(fechas[0]); }, [fechas, fecha]);
 
   if (local === undefined) return <main className="grid min-h-dvh place-items-center text-suave">Cargando…</main>;
@@ -131,8 +149,10 @@ export default function Reservar({ params }: { params: Promise<{ direccion: stri
           <>
             <h2 className="flex items-center gap-2 font-titulo text-xl"><Clock size={20} aria-hidden className="text-frutilla" /> ¿A qué hora?</h2>
             <p className="text-sm text-suave">{fechaLarga(fecha)} · {personas} {personas === 1 ? "persona" : "personas"}</p>
-            {horarios.length === 0
-              ? <p className="mt-3 text-sm text-suave">Ese día ya no quedan horarios. Elegí otro día.</p>
+            {cargandoLugar
+              ? <p className="mt-3 text-sm text-suave">Buscando lugar…</p>
+              : horarios.length === 0
+              ? <p className="mt-3 text-sm text-suave">Ese día ya no hay lugar para {personas} {personas === 1 ? "persona" : "personas"}. Elegí otro día o escribile al local.</p>
               : <div className="mt-3 grid grid-cols-4 gap-2">
                   {horarios.map((h) => (
                     <button key={h} onClick={() => setHora(h)} aria-pressed={hora === h}
