@@ -287,8 +287,8 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
 
       <div className="lg:pl-64">
         <AvisoCuenta negocio={negocio} suscripcion={suscripcion} duenio />
-        {/* Computadora: menú de la cuenta arriba a la derecha */}
-        <div className="tema-saas no-imprimir relative z-30 mx-auto hidden max-w-6xl justify-end px-8 pt-4 lg:flex">
+        {/* Computadora: menú de la cuenta arriba a la derecha (sin fondo propio, así no tapa el fondo del local) */}
+        <div className="tema-saas no-imprimir relative z-30 mx-auto hidden max-w-6xl justify-end px-8 pt-4 lg:flex" style={{ background: "transparent" }}>
           <MenuCuenta negocio={negocio} usuario={usuario} esAdmin={esAdmin} onSalir={onSalir} />
         </div>
         <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:pt-2">{children}</div>
