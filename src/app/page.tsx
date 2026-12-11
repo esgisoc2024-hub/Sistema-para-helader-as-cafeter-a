@@ -78,7 +78,9 @@ async function leerConfig(): Promise<{ dias_prueba: number; precios: Record<Plan
     const r = await fetch(`${url}/rest/v1/rpc/config_publica`, {
       method: "POST", headers: { apikey: clave, "Content-Type": "application/json" }, body: "{}", next: { revalidate: 3600 },
     });
-    return r.ok ? { ...base, ...(await r.json()) } : base;
+    if (!r.ok) return base;
+    const d = await r.json();
+    return { ...base, ...d, precios: { ...base.precios, ...d?.precios } };
   } catch { return base; }
 }
 

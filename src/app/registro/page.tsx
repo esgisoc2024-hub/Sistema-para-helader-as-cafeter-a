@@ -40,7 +40,7 @@ function Formulario() {
   const [confirmar, setConfirmar] = useState(false);
   const [config, setConfig] = useState({ dias_prueba: DIAS_PRUEBA_BASE, precios: PRECIOS_BASE });
   useEffect(() => {
-    supabase().rpc("config_publica").then(({ data }) => { if (data) setConfig(data as typeof config); });
+    supabase().rpc("config_publica").then(({ data }) => { if (data) setConfig((c) => ({ ...c, ...(data as typeof config), precios: { ...c.precios, ...(data as typeof config).precios } })); });
   }, []);
 
   async function crear(e: React.FormEvent) {
