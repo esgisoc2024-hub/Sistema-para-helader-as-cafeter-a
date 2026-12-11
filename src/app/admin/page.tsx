@@ -7,8 +7,9 @@ import { mensajeError, precio } from "@/lib/formato";
 import { infoRubro } from "@/lib/rubros";
 import { CorreosAdmin } from "@/components/CorreosAdmin";
 import { CobrosAdmin } from "@/components/CobrosAdmin";
+import { RecomendacionesAdmin } from "@/components/RecomendacionesAdmin";
 import {
-  Activity, AlarmClock, Ban, Building2, CircleOff, CreditCard, LayoutGrid, LogOut, Mail, Settings, Wallet, type LucideIcon,
+  Activity, AlarmClock, Ban, Building2, CircleOff, CreditCard, Gift, LayoutGrid, LogOut, Mail, Settings, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -32,7 +33,7 @@ const FILTROS = { todos: "Todos", uso: "Lo usan", sinuso: "Sin uso", prueba: "Pr
 const ICONO_FILTRO: Record<keyof typeof FILTROS, LucideIcon> = {
   todos: LayoutGrid, uso: Activity, sinuso: CircleOff, prueba: AlarmClock, vencidos: CreditCard, suspendidos: Ban,
 };
-type Vista = "locales" | "ajustes" | "cobros" | "correos";
+type Vista = "locales" | "ajustes" | "cobros" | "recomendaciones" | "correos";
 type Filtro = keyof typeof FILTROS;
 
 const dias = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
@@ -138,6 +139,7 @@ export default function Admin() {
               <ul className="space-y-0.5">
                 {opcion(vista === "ajustes", Settings, "Prueba, precios y avisos", () => setVista("ajustes"))}
                 {opcion(vista === "cobros", Wallet, "Cobros", () => setVista("cobros"))}
+                {opcion(vista === "recomendaciones", Gift, "Recomendaciones", () => setVista("recomendaciones"))}
                 {opcion(vista === "correos", Mail, "Correos", () => setVista("correos"))}
               </ul>
             </div>
@@ -162,6 +164,7 @@ export default function Admin() {
         </div>
       )}
       {vista === "cobros" && <CobrosAdmin />}
+      {vista === "recomendaciones" && <RecomendacionesAdmin />}
       {vista === "correos" && <CorreosAdmin />}
       {vista === "locales" && (<>
       <div className="flex flex-wrap items-baseline gap-3">

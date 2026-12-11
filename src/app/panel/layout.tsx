@@ -16,6 +16,7 @@ import type { Negocio, Rol, Usuario } from "@/lib/tipos";
 import { diasTexto, fechaLarga, type MiSuscripcion } from "@/lib/suscripcion";
 import { infoRubro } from "@/lib/rubros";
 import { usePendientes } from "@/lib/usePendientes";
+import { MenuCuenta } from "@/components/MenuCuenta";
 
 // Pantallas del mostrador: mantienen el estilo de la marca (también cuando las abre el dueño).
 const MOSTRADOR = ["/panel/mostrador", "/panel/barra", "/panel/mesas"];
@@ -267,7 +268,8 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
             </span>
           )}
         </button>
-        <p className="truncate font-titulo text-base">{negocio.nombre}</p>
+        <p className="min-w-0 flex-1 truncate font-titulo text-base">{negocio.nombre}</p>
+        <MenuCuenta negocio={negocio} usuario={usuario} esAdmin={esAdmin} onSalir={onSalir} compacto />
       </header>
       {abierto && (
         <div className="fixed inset-0 z-40 bg-tinta/40 lg:hidden" onClick={() => setAbierto(false)}>
@@ -282,7 +284,11 @@ function PanelDuenio({ negocio, usuario, suscripcion, esAdmin, onSalir, children
 
       <div className="lg:pl-64">
         <AvisoCuenta negocio={negocio} suscripcion={suscripcion} duenio />
-        <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8">{children}</div>
+        {/* Computadora: menú de la cuenta arriba a la derecha */}
+        <div className="tema-saas no-imprimir relative z-30 mx-auto hidden max-w-6xl justify-end px-8 pt-4 lg:flex">
+          <MenuCuenta negocio={negocio} usuario={usuario} esAdmin={esAdmin} onSalir={onSalir} />
+        </div>
+        <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:pt-2">{children}</div>
       </div>
     </div>
   );

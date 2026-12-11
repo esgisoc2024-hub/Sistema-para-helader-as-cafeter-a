@@ -41,6 +41,8 @@ function Formulario() {
   const [clave, setClave] = useState("");
   const [verClave, setVerClave] = useState(false);
   const [conDemo, setConDemo] = useState(true);
+  // Código de quien lo recomendó: viene en el link (?ref=MM1A2B3C) o lo escribe.
+  const [ref, setRef] = useState((params.get("ref") ?? "").trim().toUpperCase().slice(0, 12));
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
@@ -54,7 +56,7 @@ function Formulario() {
     if (!rubro) return setError("Elegí qué tipo de local tenés.");
     setEnviando(true);
     const sb = supabase();
-    const datos = { nombre: nombre.trim(), negocio: local.trim(), telefono: telefono.trim(), plan, con_demo: conDemo, rubro };
+    const datos = { nombre: nombre.trim(), negocio: local.trim(), telefono: telefono.trim(), plan, con_demo: conDemo, rubro, ref: ref.trim().toUpperCase() || undefined };
     const { data, error } = await sb.auth.signUp({
       email: email.trim(), password: clave,
       options: { emailRedirectTo: `${urlPublica()}/bienvenida`, data: datos },
@@ -71,6 +73,8 @@ function Formulario() {
       p_nombre: datos.negocio, p_mi_nombre: datos.nombre, p_con_demo: conDemo, p_telefono: datos.telefono, p_plan_solicitado: plan, p_rubro: rubro,
     });
     if (r.error) { setEnviando(false); return setError(mensajeError(r.error)); }
+    // Si el código no sirve no frena el alta: lo puede cargar después en Mi cuenta.
+    if (datos.ref) await sb.rpc("usar_codigo_recomendacion", { p_codigo: datos.ref });
     medir("trial_iniciado", { plan, rubro });
     router.replace("/panel");
   }
@@ -163,6 +167,8 @@ function Formulario() {
                 </div>
                 <p className="mt-1 text-xs text-[var(--lp-suave)]">Mínimo 6 caracteres.</p>
               </div>
+              <Campo id="r-ref" etiqueta="Código de recomendación (opcional)" valor={ref} onCambio={(v) => setRef(v.toUpperCase())}
+                placeholder="Si te recomendó otro local" maxLength={12} requerido={false} />
             </div>
 
             <label className="mt-5 flex items-start gap-3 text-sm">
@@ -183,13 +189,14 @@ function Formulario() {
   );
 }
 
-function Campo({ id, etiqueta, valor, onCambio, tipo = "text", autoComplete, placeholder, maxLength = 80 }: {
+function Campo({ id, etiqueta, valor, onCambio, tipo = "text", autoComplete, placeholder, maxLength = 80, requerido = true }: {
   id: string; etiqueta: string; valor: string; onCambio: (v: string) => void; tipo?: string; autoComplete?: string; placeholder?: string; maxLength?: number;
+  requerido?: boolean;
 }) {
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-bold">{etiqueta}</label>
-      <input id={id} required type={tipo} value={valor} onChange={(e) => onCambio(e.target.value)} autoComplete={autoComplete}
+      <input id={id} required={requerido} type={tipo} value={valor} onChange={(e) => onCambio(e.target.value)} autoComplete={autoComplete}
         placeholder={placeholder} maxLength={maxLength} className="lp-campo" />
     </div>
   );

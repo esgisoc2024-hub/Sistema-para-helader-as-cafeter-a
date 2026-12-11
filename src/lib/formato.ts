@@ -54,6 +54,13 @@ export function mensajeError(e: unknown): string {
   if (m.includes("email_invalido")) return "Revisá el email.";
   if (m.includes("falta_nombre")) return "Escribí tu nombre.";
   if (m.includes("club_config") || m.includes("promo_codigo")) return "Revisá los datos del club: el código va de 3 a 20 letras o números y ningún texto puede quedar vacío.";
+  if (m.includes("codigo_recomendacion_invalido")) return "Ese código de recomendación no existe. Revisalo.";
+  if (m.includes("codigo_recomendacion_propio")) return "Ese es el código de tu propio local.";
+  if (m.includes("ya_tiene_recomendacion")) return "Tu local ya tiene cargado quién lo recomendó.";
+  if (m.includes("recomendacion_fuera_de_plazo")) return "El código se puede cargar solo en el primer mes y antes del primer pago.";
+  if (m.includes("premio_sin_cobro")) return "Ese local todavía no tiene un pago aprobado en Mercado Pago para descontar.";
+  if (m.includes("premio_sin_suscripcion")) return "Ese local no paga con débito automático de Mercado Pago: hacé el descuento a mano.";
+  if (m.includes("premio_invalido")) return "Ese premio ya se aplicó o se descartó.";
   if (m.includes("sin_permiso")) return "No tenés permiso para hacer esto.";
   if (m.includes("Invalid login credentials")) return "Email o contraseña incorrectos.";
   if (m.includes("User already registered")) return "Ese email ya tiene cuenta. Ingresá.";
@@ -68,3 +75,7 @@ export function textoOpciones(ops: { grupo: string; nombre: string }[]) {
 export const ETIQUETA_ESTADO: Record<string, string> = {
   nuevo: "Recibido", preparando: "Preparando", listo: "Listo", entregado: "Entregado", cancelado: "Cancelado",
 };
+
+/** "11 dic" */
+export const fechaCorta = (iso: string) =>
+  new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "short", timeZone: "America/Argentina/Buenos_Aires" });
