@@ -10,6 +10,7 @@ export const NOMBRE_MEDIO: Record<MedioPago, string> = {
 };
 
 export interface VentaCobrada {
+  pedido?: string; // para facturar después
   ticket: number;
   fecha: string; // ISO
   lineas: { cantidad: number; nombre: string; detalle: string; importe: number }[];

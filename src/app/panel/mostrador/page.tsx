@@ -8,6 +8,7 @@ import { estiloMarca } from "@/lib/color";
 import { infoRubro } from "@/lib/rubros";
 import { usePanel } from "@/components/PanelContexto";
 import { ElegirOpciones, type OpcionCarrito } from "@/components/ElegirOpciones";
+import { BotonFacturar } from "@/components/Facturar";
 import { NOMBRE_MEDIO, enlaceTicketWhatsapp, imprimirTicketCliente, type VentaCobrada } from "@/lib/ticketCliente";
 import type { CartaMostrador, Entrega, MedioPago, ProductoPublico } from "@/lib/tipos";
 
@@ -172,8 +173,9 @@ export default function Mostrador() {
       cargar(); // puede haberse agotado algo o cerrado la caja
       return;
     }
-    const r = data as { ticket: number; subtotal: number; descuento: number; total: number };
+    const r = data as { pedido: string; ticket: number; subtotal: number; descuento: number; total: number };
     setListo({
+      pedido: r.pedido,
       ticket: r.ticket, fecha: new Date().toISOString(),
       lineas: lineas.map((l) => ({ cantidad: l.cantidad, nombre: l.producto.nombre,
         detalle: [textoOpciones(l.opciones), l.nota].filter(Boolean).join(" · "), importe: precioLinea(l) * l.cantidad })),
@@ -446,6 +448,9 @@ export default function Mostrador() {
                 <MessageCircle aria-hidden size={16} /> Por WhatsApp
               </a>
             </div>
+            {listo.total > 0 && listo.pedido && (
+              <BotonFacturar pedido={listo.pedido} telefono={listo.cliente?.telefono} className="btn-secundario mt-2 w-full py-2.5 text-sm" />
+            )}
             <button className="btn-primario mt-3 w-full" autoFocus onClick={() => setListo(null)}>Nueva venta</button>
           </div>
         </div>
