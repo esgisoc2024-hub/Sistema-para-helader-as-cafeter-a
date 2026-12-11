@@ -22,7 +22,7 @@ export function mensajeError(e: unknown): string {
   if (m.includes("pago_mayor_al_saldo")) return "El pago es mayor a lo que falta pagar.";
   if (m.includes("violates foreign key constraint") && m.includes("gasto")) return "Ese gasto tiene pagos: anulá los pagos antes de borrarlo.";
   if (m.includes("falta_cliente")) return "Elegí o escribí a quién se le fía.";
-  if (m.includes("fiado_solo_premium")) return "El fiado está disponible en el plan Premium.";
+  if (m.includes("fiado_solo_premium")) return "El fiado está disponible en el plan Mesa Match PRO.";
   if (m.includes("cobro_mayor_a_la_deuda")) return "Es más de lo que debe ese cliente.";
   if (m.includes("cliente_invalido")) return "Ese cliente no existe.";
   if (m.includes("mesas_negocio_id_numero_key")) return "Ya hay una mesa con ese número. Elegí otro.";

@@ -11,13 +11,14 @@ const responder = (cuerpo: unknown, status = 200) =>
 interface Aviso {
   id: number; tipo: string; negocio: string; telefono: string | null; plan_solicitado: string | null; mp_plan: string | null;
   prueba_hasta: string | null; gracia_hasta: string | null; pagado_hasta: string | null; referencia: string;
-  email_duenio: string | null; duenio: string | null; email_admin: string; precios: { basico: number; premium: number };
+  email_duenio: string | null; duenio: string | null; email_admin: string; precios: { inicial?: number; basico: number; premium: number };
 }
 
 const fecha = (iso: string | null) =>
   iso ? new Date(iso + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "long" }) : "";
 const pesos = (n: number) => "$" + Number(n).toLocaleString("es-AR", { maximumFractionDigits: 0 });
-const plan = (p: string | null) => (p === "premium" ? "Premium" : "Básico");
+const NOMBRES: Record<string, string> = { inicial: "Mesa", basico: "Mesa Match", premium: "Mesa Match PRO" };
+const plan = (p: string | null) => NOMBRES[p ?? "basico"] ?? NOMBRES.basico;
 // Qué texto usa cada aviso y para quién es. Los textos se editan en /admin → Correos.
 const CLAVE: Record<string, string> = {
   por_vencer: "prueba_por_terminar", vencio: "prueba_terminada", vencio_admin: "admin_prueba_terminada",
@@ -31,7 +32,7 @@ function datosDe(a: Aviso, appUrl: string): { para: string | null; datos: Record
     datos: {
       duenio: a.duenio ?? "", nombre: a.duenio ?? "", negocio: a.negocio, email: a.email_duenio ?? "",
       whatsapp: a.telefono ? `, WhatsApp ${a.telefono}` : "",
-      planes: `Básico ${pesos(a.precios.basico)} o Premium ${pesos(a.precios.premium)} por mes`,
+      planes: `${a.precios.inicial ? `${NOMBRES.inicial} ${pesos(a.precios.inicial)}, ` : ""}${NOMBRES.basico} ${pesos(a.precios.basico)} o ${NOMBRES.premium} ${pesos(a.precios.premium)} por mes`,
       plan: plan(a.tipo === "vencio_admin" ? a.plan_solicitado : a.mp_plan),
       fecha: fecha(a.tipo === "pago_admin" ? a.referencia : a.prueba_hasta),
       fecha_pausa: fecha(a.gracia_hasta),

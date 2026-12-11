@@ -238,7 +238,7 @@ export default function Carta() {
                 </div>
               ) : (
                 <p className="flex items-center gap-2 text-sm text-suave">
-                  <Lock aria-hidden size={14} /> Costo y margen por producto en el plan <Link href="/panel/suscripcion" className="underline">Premium</Link>.
+                  <Lock aria-hidden size={14} /> Costo y margen por producto en el plan <Link href="/panel/suscripcion" className="underline">Mesa Match PRO</Link>.
                 </p>
               )}
             </div>

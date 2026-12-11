@@ -9,7 +9,7 @@ import { OrbitaRubros, type Rubro } from "@/components/OrbitaRubros";
 import { RielComandas } from "@/components/RielComandas";
 import { precio } from "@/lib/formato";
 import { INSTAGRAM } from "@/lib/medicion";
-import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
+import { DIAS_PRUEBA_BASE, INCLUYE, NOMBRE_PLAN, PLANES_ORDEN, PRECIOS_BASE, type Plan } from "@/lib/suscripcion";
 // Fotos de Unsplash (licencia Unsplash: uso comercial libre). Créditos en el pie y en docs/creditos-fotos.md
 import latte from "../../public/inicio/latte-barista.webp";
 import conoFlorencia from "../../public/inicio/cono-florencia.webp";
@@ -70,7 +70,7 @@ const ROLES = [
 
 // Precios y días de prueba: los carga la administradora en /admin (se leen de la base cada una hora).
 export const revalidate = 3600;
-async function leerConfig(): Promise<{ dias_prueba: number; precios: { basico: number; premium: number } }> {
+async function leerConfig(): Promise<{ dias_prueba: number; precios: Record<Plan, number> }> {
   const base = { dias_prueba: DIAS_PRUEBA_BASE, precios: PRECIOS_BASE };
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, clave = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !clave) return base;
@@ -82,19 +82,16 @@ async function leerConfig(): Promise<{ dias_prueba: number; precios: { basico: n
   } catch { return base; }
 }
 
-const PLANES = [
-  { nombre: "Básico", clave: "basico" as const, para: "Para ordenar el salón",
-    incluye: ["Carta por QR con tu marca", "Comandas con campanita siempre activa", "Aviso en la barra cuando una mesa llama", "Mapa de mesas y cobro", "Sabores y opciones por producto", "Reportes de ventas y espera"] },
-  { nombre: "Premium", clave: "premium" as const, para: "Para saber si ganás plata", destacado: true,
-    incluye: ["Todo lo del plan Básico", "Caja: apertura y cierre", "Libro diario", "Cuentas por pagar y gastos fijos", "Proveedores, costos y deudas", "Cuentas por cobrar", "Empleados y sueldos con comisiones", "Costos, márgenes y resultado del mes"] },
-];
+const PLANES = PLANES_ORDEN.map((clave) => ({
+  nombre: NOMBRE_PLAN[clave], clave, para: INCLUYE[clave].para, incluye: INCLUYE[clave].items, destacado: clave === "basico",
+}));
 
 const PREGUNTAS = [
   { p: "¿Tengo que comprar equipos?", r: "No. Funciona en el navegador de cualquier celular, tablet o computadora. Para la barra alcanza con una tablet o un celular que ya tengas." },
   { p: "¿Mis clientes tienen que descargar una app?", r: "No. Escanean el QR con la cámara y la carta se abre en el navegador." },
   { p: "¿Y si la barra no escucha la campanita?", r: "La campanita vuelve a sonar cada minuto mientras haya comandas sin empezar, y cuando una mesa llama aparece un cartel grande que no se va hasta que alguien toca “Voy”." },
   { p: "¿El cliente paga desde el celular?", r: "No. El sistema registra el pedido y la cuenta; el cobro lo seguís haciendo como siempre: efectivo, posnet o tu QR de Mercado Pago. Sin comisiones nuevas." },
-  { p: "¿Emite factura electrónica?", r: "Todavía no. La facturación la seguís haciendo con tu sistema actual." },
+  { p: "¿Emite factura electrónica?", r: "Sí, en todos los planes. Conectás tu propio certificado de ARCA y facturás desde el mostrador o al cerrar la mesa." },
   { p: "¿Cómo pago el plan?", r: "Con Mercado Pago, como una suscripción mensual: se debita solo cada mes y no tenés que acordarte de nada." },
   { p: "¿Hay permanencia?", r: "No. Se paga mes a mes y lo das de baja cuando quieras desde Mercado Pago." },
 ];
@@ -274,11 +271,12 @@ export default async function Inicio() {
               <h2 className="lp-titulo mt-3 text-4xl sm:text-5xl">Mes a mes, sin permanencia.</h2>
               <p className="mt-3 text-[var(--lp-suave)]">Probalo {config.dias_prueba} días gratis, sin tarjeta.</p>
             </div>
-            <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
               {PLANES.map((p, i) => (
                 <article key={p.nombre} data-revelar style={{ transitionDelay: `${i * 0.12}s` }}
-                  className={`flex flex-col rounded-[28px] p-9 ${p.destacado ? "lp-oscuro" : "border border-[var(--lp-linea)] bg-[var(--lp-papel)]"}`}>
+                  className={`flex flex-col rounded-[28px] p-7 ${p.destacado ? "lp-oscuro" : "border border-[var(--lp-linea)] bg-[var(--lp-papel)]"}`}>
                   <h3 className="lp-titulo text-4xl">{p.nombre}</h3>
+                  {p.destacado && <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--lp-laton)]">El más elegido</p>}
                   <p className={`mt-1 text-lg ${p.destacado ? "text-[var(--lp-laton)]" : "text-[var(--lp-suave)]"}`}>{p.para}</p>
                   <p className="mt-4"><span className="lp-titulo text-4xl">{precio(config.precios[p.clave])}</span> <span className="opacity-70">/ mes</span></p>
                   <ul className="mt-6 flex-1 space-y-3">
