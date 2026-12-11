@@ -3,7 +3,7 @@ import { urlPublica } from "@/lib/url";
 
 export const PORCENTAJE_RECOMIENDA = 40; // de un pago, por cada local que se suma y paga
 export const PORCENTAJE_NUEVO = 10;      // del primer pago del local recomendado
-export const PORCENTAJE_EMUNA = 10;      // sitio web con EMUNÁ para locales de Mesa Match
+export const PORCENTAJE_EMUNA = 10;      // servicios de EMUNÁ (sitio web, publicidad, branding, redes) para locales de Mesa Match
 
 export interface MiRecomendacion {
   codigo: string;
