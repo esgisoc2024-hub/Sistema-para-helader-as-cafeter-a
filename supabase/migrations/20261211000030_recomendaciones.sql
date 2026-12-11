@@ -149,3 +149,7 @@ grant execute on function public.admin_descartar_premio(uuid) to authenticated;
 grant execute on function public.usar_codigo_recomendacion(text) to authenticated;
 grant execute on function public.mi_recomendacion() to authenticated;
 grant execute on function public.admin_recomendaciones() to authenticated;
+-- La función "recomendaciones" usa la clave de servicio: necesita estas dos (y el valor por defecto del código).
+grant execute on function public.premio_para_aplicar(uuid) to service_role;
+grant execute on function public.premio_marcar_aplicado(uuid, text, text, numeric) to service_role;
+grant execute on function public.nuevo_codigo_recomendacion() to service_role;
