@@ -168,6 +168,7 @@ revoke execute on function public.arca_total_cuenta(uuid) from public, anon, aut
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then
     grant execute on function public.arca_total_cuenta(uuid) to service_role;
+    grant execute on function public.facturacion_disponible(uuid) to service_role;
     grant select, insert, update, delete on public.arca_tokens to service_role;
     grant select, insert on public.facturas to service_role;
     grant select, update on public.fiscal_config to service_role;
