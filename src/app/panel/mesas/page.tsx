@@ -10,6 +10,7 @@ import { EditorPlano, PestanasSector, PlanoVista, Referencias, enPlano, etiqueta
 import { Map as IconoPlano } from "lucide-react";
 import { estiloMarca } from "@/lib/color";
 import { useMesasReservadas } from "@/lib/useMesasReservadas";
+import { BotonFacturar } from "@/components/Facturar";
 
 const LISTA = "lista";
 
@@ -149,6 +150,8 @@ function DetalleMesa({ mesa, reserva, pedidos, total, onCerrar, onCambio }: {
 }) {
   const [cobrando, setCobrando] = useState(false);
   const [error, setError] = useState("");
+  // Mesa recién cobrada: se puede facturar antes de cerrar el panel.
+  const [cobrada, setCobrada] = useState<{ cuenta: string; total: number } | null>(null);
 
   async function atendido() {
     await supabase().from("mesas").update({ llamado_at: null }).eq("id", mesa.id);
@@ -164,7 +167,23 @@ function DetalleMesa({ mesa, reserva, pedidos, total, onCerrar, onCambio }: {
     if (error) return setError(mensajeError(error));
     setCobrando(false);
     onCambio();
-    onCerrar();
+    const cuenta = pedidos.find((p) => p.cuenta_id)?.cuenta_id;
+    if (cuenta && total > 0) setCobrada({ cuenta, total });
+    else onCerrar();
+  }
+
+  if (cobrada) {
+    return (
+      <div className="fixed inset-0 z-30 grid place-items-center bg-tinta/40 p-4" onClick={onCerrar}>
+        <div role="dialog" aria-modal aria-label="Mesa cobrada" onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-sm animate-entrar rounded-[32px] bg-crema p-6 text-center">
+          <p className="text-sm font-semibold uppercase text-suave">{etiquetaMesa(mesa)} cobrada</p>
+          <p className="mt-1 font-titulo text-4xl">{precio(cobrada.total)}</p>
+          <BotonFacturar cuenta={cobrada.cuenta} className="btn-secundario mt-5 w-full py-2.5 text-sm" />
+          <button className="btn-primario mt-3 w-full" autoFocus onClick={onCerrar}>Listo</button>
+        </div>
+      </div>
+    );
   }
 
   async function cancelar(p: Pedido) {

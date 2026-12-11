@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
-  BookOpen, ChartColumn, ChefHat, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
+  BookOpen, ChartColumn, FileText, ChefHat, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
   Gift, Plug, Receipt, CalendarDays, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
 } from "lucide-react";
 import { useSesion } from "@/lib/useSesion";
@@ -161,6 +161,7 @@ const MI_LOCAL: Item[] = [
   { href: "/panel/carta", texto: "Carta", icono: BookOpen },
   { href: "/panel/local", texto: "Local y QR", icono: QrCode },
   { href: "/panel/reportes", texto: "Reportes", icono: ChartColumn },
+  { href: "/panel/facturacion", texto: "Facturación", icono: FileText },
   { href: "/panel/suscripcion", texto: "Mi plan", icono: CreditCard },
 ];
 const CLIENTES: Item[] = [
