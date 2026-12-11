@@ -83,6 +83,11 @@ function Formulario() {
     if (registro && !res.data.session) {
       return setInfo("Te mandamos un email para confirmar la cuenta. Después volvé e ingresá.");
     }
+    // La administradora de Mesa Match entra directo a "Mis locales" (desde ahí puede ir al panel de su local).
+    if (!equipo && !registro) {
+      const { data: admin } = await sb.rpc("es_admin");
+      if (admin === true) return router.replace("/admin");
+    }
     router.replace("/panel");
   }
 

@@ -144,7 +144,7 @@ export default function Admin() {
           </div>
           <div className="space-y-1 border-t border-borde px-3 py-3">
             <Link href="/panel" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold text-suave hover:bg-crema hover:text-tinta">
-              <Building2 aria-hidden size={18} /> Ir a mi panel
+              <Building2 aria-hidden size={18} /> Ir al panel de mi local
             </Link>
             <button onClick={async () => { await supabase().auth.signOut(); router.replace("/login"); }}
               className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-bold text-suave hover:bg-crema hover:text-tinta">
