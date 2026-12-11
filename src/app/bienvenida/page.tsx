@@ -26,12 +26,13 @@ export default function Bienvenida() {
     (async () => {
       const sb = supabase();
       const { data } = await sb.auth.getUser();
-      const m = (data.user?.user_metadata ?? {}) as { nombre?: string; negocio?: string; telefono?: string; plan?: string; con_demo?: boolean; rubro?: string };
+      const m = (data.user?.user_metadata ?? {}) as { nombre?: string; negocio?: string; telefono?: string; plan?: string; con_demo?: boolean; rubro?: string; ref?: string };
       if (!data.user) { router.replace("/login"); return; }
       if (m.negocio && m.nombre) {
         const { error } = await sb.rpc("crear_negocio", {
           p_nombre: m.negocio, p_mi_nombre: m.nombre, p_con_demo: m.con_demo !== false, p_telefono: m.telefono ?? null, p_plan_solicitado: m.plan ?? null, p_rubro: m.rubro ?? null,
         });
+        if (!error && m.ref) await sb.rpc("usar_codigo_recomendacion", { p_codigo: m.ref });
         if (!error) medir("trial_iniciado", { plan: m.plan ?? "basico", rubro: m.rubro ?? null });
         if (!error || error.message.includes("ya_tiene_negocio")) { window.location.href = "/panel"; return; }
         setMiNombre(m.nombre); setNegocio(m.negocio); if (esRubro(m.rubro)) setRubro(m.rubro);
