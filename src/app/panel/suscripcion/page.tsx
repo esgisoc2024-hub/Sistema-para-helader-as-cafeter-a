@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { precio } from "@/lib/formato";
 import { usePanel } from "@/components/PanelContexto";
 import { DatosPago } from "@/components/DatosPago";
-import { INCLUYE, NOMBRE_PLAN, diasTexto, fechaLarga, type MiSuscripcion, type Plan } from "@/lib/suscripcion";
+import { INCLUYE, NOMBRE_PLAN, PLANES_ORDEN, diasTexto, fechaLarga, type MiSuscripcion, type Plan } from "@/lib/suscripcion";
 
 const ERRORES: Record<string, string> = {
   mp_no_configurado: "Todavía no está habilitado el pago con Mercado Pago. Escribinos y lo activamos a mano.",
@@ -88,13 +88,13 @@ function MiPlan() {
 
       {!activoMp && !activoManual && s.situacion !== "suspendido" && (
         <>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Plan">
-            {(["basico", "premium"] as Plan[]).map((p) => (
+          <div className="mt-5 grid gap-3 md:grid-cols-3" role="radiogroup" aria-label="Plan">
+            {PLANES_ORDEN.map((p) => (
               <button key={p} type="button" role="radio" aria-checked={elegido === p} onClick={() => setElegido(p)}
                 className={`tarjeta p-5 text-left transition ${elegido === p ? "ring-2 ring-frutilla" : "opacity-90"}`}>
-                <p className="flex items-baseline gap-2">
-                  <span className="text-xl font-extrabold">{NOMBRE_PLAN[p]}</span>
-                  {p === "premium" && <span className="rounded-full bg-choco px-2 py-0.5 text-xs font-extrabold text-white">El más completo</span>}
+                <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="whitespace-nowrap text-xl font-extrabold">{NOMBRE_PLAN[p]}</span>
+                  {p === "basico" && <span className="rounded-full bg-choco px-2 py-0.5 text-xs font-extrabold text-white">El más elegido</span>}
                 </p>
                 <p className="mt-1 font-titulo text-3xl">{precio(s.precios[p])}<span className="text-base text-suave"> /mes</span></p>
                 <p className="mt-1 text-sm text-suave">{INCLUYE[p].para}</p>
@@ -128,7 +128,7 @@ function Estado({ s, esperando }: { s: MiSuscripcion; esperando: boolean }) {
     case "prueba":
       return (
         <p className={`${caja} bg-rubor/70`}>
-          Estás en la prueba gratis{s.plan_vigente === "premium" && " del plan Premium"}.{" "}
+          Estás en la prueba gratis{s.plan_vigente !== "basico" && ` del plan ${NOMBRE_PLAN[s.plan_vigente]}`}.{" "}
           {s.dias_restantes === 0 ? "Hoy es el último día." : `Te quedan ${diasTexto(s.dias_restantes ?? 0)} (hasta el ${fechaLarga(s.prueba_hasta)}).`}
           {" "}Suscribite ahora y no se corta nada.
         </p>

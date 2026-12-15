@@ -72,7 +72,7 @@ export function ImportarCarta({ premium, existentes, onCerrar, onListo }: {
             <a href={plantilla} download="carta-mesa-match.csv" className="btn-secundario px-3 py-1.5 text-sm"><Download aria-hidden size={16} /> Bajar planilla de ejemplo</a>
             {texto && <button className="ml-auto text-suave underline" onClick={() => setTexto("")}>Borrar</button>}
           </div>
-          {conCosto && !premium && <p className="mt-3 rounded-xl bg-rubor/60 p-3 text-sm">Los costos se guardan solo con el plan Premium. Los productos y precios sí se cargan.</p>}
+          {conCosto && !premium && <p className="mt-3 rounded-xl bg-rubor/60 p-3 text-sm">Los costos se guardan solo con el plan Mesa Match PRO. Los productos y precios sí se cargan.</p>}
 
           {filas.length > 0 && (
             <>

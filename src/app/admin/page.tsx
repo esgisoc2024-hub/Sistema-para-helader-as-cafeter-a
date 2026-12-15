@@ -12,17 +12,18 @@ import {
   Activity, AlarmClock, Ban, Building2, CircleOff, CreditCard, Gift, LayoutGrid, LogOut, Mail, Settings, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { NOMBRE_PLAN, PLANES_ORDEN, type Plan } from "@/lib/suscripcion";
 
 type Estado = "prueba" | "activo" | "suspendido";
 interface Local {
-  id: string; nombre: string; estado: Estado; plan: "basico" | "premium"; plan_solicitado: "basico" | "premium" | null; telefono: string | null; rubro: string | null; alta: string; logo_url: string | null;
+  id: string; nombre: string; estado: Estado; plan: Plan; plan_solicitado: Plan | null; telefono: string | null; rubro: string | null; alta: string; logo_url: string | null;
   duenio: string | null; email: string | null; equipo: number; mesas: number; productos: number;
   pedidos_7d: number; pedidos_30d: number; ventas_30d: number; ultimo_pedido: string | null;
   contacto: string | null; pagado_hasta: string | null; notas: string | null;
   situacion: "prueba" | "gracia" | "vencida" | "activo" | "suspendido"; prueba_hasta: string | null;
-  mp_estado: string | null; mp_plan: "basico" | "premium" | null;
+  mp_estado: string | null; mp_plan: Plan | null;
 }
-interface Config { dias_prueba: number; dias_gracia: number; precio_basico: number; precio_premium: number; email_avisos: string }
+interface Config { dias_prueba: number; dias_gracia: number; precio_inicial: number; precio_basico: number; precio_premium: number; email_avisos: string }
 
 const ESTADOS: Record<Estado, { texto: string; clase: string }> = {
   prueba: { texto: "En prueba", clase: "bg-limon/25 text-tinta" },
@@ -187,14 +188,14 @@ export default function Admin() {
                   <p className="truncate text-sm text-suave">{l.duenio ?? "Sin dueño"}{l.email && ` · ${l.email}`}</p>
                   <p className="truncate text-sm text-suave">{infoRubro(l.rubro).emoji} {infoRubro(l.rubro).nombre}</p>
                   {l.telefono && <p className="truncate text-sm text-suave">WhatsApp: {l.telefono}</p>}
-                  {l.plan_solicitado === "premium" && l.plan !== "premium" && (
-                    <p className="mt-1 inline-block rounded-full bg-limon/30 px-2 py-0.5 text-xs font-extrabold">Pidió Premium al registrarse</p>
+                  {l.plan_solicitado && l.plan_solicitado !== l.plan && (
+                    <p className="mt-1 inline-block rounded-full bg-limon/30 px-2 py-0.5 text-xs font-extrabold">Pidió {NOMBRE_PLAN[l.plan_solicitado]} al registrarse</p>
                   )}
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${ESTADOS[l.estado].clase}`}>{ESTADOS[l.estado].texto}</span>
                   <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${l.plan === "premium" ? "bg-choco text-white" : "bg-papel text-suave"}`}>
-                    {l.plan === "premium" ? "Premium" : "Básico"}
+                    {NOMBRE_PLAN[l.plan]}
                   </span>
                 </div>
               </div>
@@ -212,7 +213,7 @@ export default function Admin() {
               </p>
               {textoPrueba(l) && <p className={`text-sm ${pruebaPorVencer(l) ? "font-bold text-frutilla-osc" : "text-suave"}`}>{textoPrueba(l)}</p>}
               {l.mp_estado && <p className={`text-sm ${l.mp_estado === "authorized" ? "text-suave" : "font-bold text-frutilla-osc"}`}>
-                {MP[l.mp_estado] ?? `Mercado Pago: ${l.mp_estado}`}{l.mp_plan && ` · plan ${l.mp_plan === "premium" ? "Premium" : "Básico"}`}
+                {MP[l.mp_estado] ?? `Mercado Pago: ${l.mp_estado}`}{l.mp_plan && ` · plan ${NOMBRE_PLAN[l.mp_plan]}`}
               </p>}
               {l.notas && <p className="mt-2 rounded-xl bg-rubor/60 px-3 py-2 text-sm">{l.notas}</p>}
             </button>
@@ -288,15 +289,15 @@ function Editar({ local, onCerrar, onGuardado }: { local: Local; onCerrar: () =>
 
         <fieldset className="mt-4">
           <legend className="etiqueta">Plan</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(["basico", "premium"] as const).map((p) => (
+          <div className="grid grid-cols-3 gap-2">
+            {PLANES_ORDEN.map((p) => (
               <button key={p} type="button" onClick={() => setPlan(p)} aria-pressed={plan === p}
                 className={`rounded-2xl border-2 px-2 py-3 text-sm font-extrabold ${plan === p ? "border-transparent bg-choco text-white" : "border-borde bg-papel"}`}>
-                {p === "premium" ? "Premium" : "Básico"}
+                {NOMBRE_PLAN[p]}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-sm text-suave">Premium suma la sección Administración (caja, libro diario y más) para el dueño.</p>
+          <p className="mt-2 text-sm text-suave">Mesa no tiene mesas ni pedido desde el QR. Mesa Match PRO suma Administración (caja, libro diario y más), reservas y Club.</p>
         </fieldset>
 
         {local.estado !== "activo" && (
@@ -345,7 +346,7 @@ function AjustesPrueba({ siempreAbierto = false }: { siempreAbierto?: boolean })
     setGuardando(true); setMensaje("");
     const { error } = await supabase().rpc("admin_guardar_config", {
       p_dias_prueba: Number(c.dias_prueba), p_dias_gracia: Number(c.dias_gracia),
-      p_precio_basico: Number(c.precio_basico), p_precio_premium: Number(c.precio_premium), p_email_avisos: c.email_avisos,
+      p_precio_basico: Number(c.precio_basico), p_precio_premium: Number(c.precio_premium), p_email_avisos: c.email_avisos, p_precio_inicial: Number(c.precio_inicial),
     });
     setGuardando(false);
     setMensaje(error ? mensajeError(error) : "Guardado.");
@@ -366,8 +367,9 @@ function AjustesPrueba({ siempreAbierto = false }: { siempreAbierto?: boolean })
         <form onSubmit={guardar} className="mt-3 grid gap-3 sm:grid-cols-2">
           {campo("dias_prueba", "Días de prueba gratis")}
           {campo("dias_gracia", "Días de gracia al vencer")}
-          {campo("precio_basico", "Precio Básico por mes ($)")}
-          {campo("precio_premium", "Precio Premium por mes ($)")}
+          {campo("precio_inicial", `Precio ${NOMBRE_PLAN.inicial} por mes ($)`)}
+          {campo("precio_basico", `Precio ${NOMBRE_PLAN.basico} por mes ($)`)}
+          {campo("precio_premium", `Precio ${NOMBRE_PLAN.premium} por mes ($)`)}
           <div className="sm:col-span-2">{campo("email_avisos", "Email donde recibís los avisos", "email")}</div>
           <p className="text-sm text-suave sm:col-span-2">
             Los días de prueba valen para los locales que se registren desde ahora; a uno en particular le podés extender la prueba desde su ficha.

@@ -11,7 +11,7 @@ const CORS = {
 const responder = (cuerpo: unknown, status = 200) =>
   new Response(JSON.stringify(cuerpo), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const NOMBRE_PLAN: Record<string, string> = { basico: "Básico", premium: "Premium" };
+const NOMBRE_PLAN: Record<string, string> = { inicial: "Mesa", basico: "Mesa Match", premium: "Mesa Match PRO" };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -44,9 +44,9 @@ Deno.serve(async (req) => {
   if (!EMAIL_VALIDO.test(email)) return responder({ error: "email_invalido" }, 400);
   if (negocio.mp_estado === "authorized") return responder({ error: "ya_suscripto" }, 400);
 
-  const { data: config } = await admin.from("plataforma_config").select("precio_basico, precio_premium").eq("id", 1).single();
+  const { data: config } = await admin.from("plataforma_config").select("precio_inicial, precio_basico, precio_premium").eq("id", 1).single();
   if (!config) return responder({ error: "sin_config" }, 500);
-  const monto = Number(plan === "premium" ? config.precio_premium : config.precio_basico);
+  const monto = Number(plan === "premium" ? config.precio_premium : plan === "inicial" ? config.precio_inicial : config.precio_basico);
 
   const resp = await fetch("https://api.mercadopago.com/preapproval", {
     method: "POST",

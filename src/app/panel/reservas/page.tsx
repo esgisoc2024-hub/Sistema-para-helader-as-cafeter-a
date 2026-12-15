@@ -1,5 +1,5 @@
 "use client";
-// Reservas (plan Premium). El cliente pide su reserva por WhatsApp desde la página pública del local;
+// Reservas (plan Mesa Match PRO). El cliente pide su reserva por WhatsApp desde la página pública del local;
 // acá el personal anota las que confirma (WhatsApp, teléfono o en persona), les asigna mesa y marca si vinieron.
 // La pestaña Ajustes (solo el dueño) prende la página pública y define días, horarios y personas.
 import Link from "next/link";
@@ -33,13 +33,13 @@ export default function Reservas() {
       <section className="tarjeta mx-auto max-w-2xl p-6" style={estilo}>
         <p className="text-4xl" aria-hidden>🔒</p>
         <h1 className="mt-2 font-titulo text-3xl">Reservas</h1>
-        <p className="mt-1 text-suave">Disponible en el plan Premium. Que tus clientes reserven desde el celular.</p>
+        <p className="mt-1 text-suave">Disponible en el plan Mesa Match PRO. Que tus clientes reserven desde el celular.</p>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {INCLUYE.map(([t, d]) => (
             <li key={t} className="rounded-2xl bg-crema/80 p-3"><p className="font-extrabold">{t}</p><p className="text-sm text-suave">{d}</p></li>
           ))}
         </ul>
-        <Link href="/panel/suscripcion" className="btn-primario mt-5 inline-block">Pasarme a Premium</Link>
+        <Link href="/panel/suscripcion" className="btn-primario mt-5 inline-block">Pasarme a Mesa Match PRO</Link>
       </section>
     );
   }
@@ -391,7 +391,7 @@ function textoError(e: unknown) {
   if (m.includes("mesa_ya_reservada")) return "Esa mesa ya tiene otra reserva en ese horario. Elegí otra mesa o dejala sin mesa.";
   if (m.includes("reserva_en_el_pasado")) return "Esa fecha y hora ya pasaron.";
   if (m.includes("mesa_invalida")) return "Esa mesa no es de este local.";
-  if (m.includes("row-level security")) return "Las reservas están disponibles en el plan Premium.";
+  if (m.includes("row-level security")) return "Las reservas están disponibles en el plan Mesa Match PRO.";
   return mensajeError(e);
 }
 

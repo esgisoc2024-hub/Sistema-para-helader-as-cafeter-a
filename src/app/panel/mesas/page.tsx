@@ -11,6 +11,7 @@ import { Map as IconoPlano } from "lucide-react";
 import { estiloMarca } from "@/lib/color";
 import { useMesasReservadas } from "@/lib/useMesasReservadas";
 import { BotonFacturar } from "@/components/Facturar";
+import { NOMBRE_PLAN } from "@/lib/suscripcion";
 
 const LISTA = "lista";
 
@@ -21,6 +22,32 @@ const ESTILO_MESA = {
 } as const;
 
 export default function Mesas() {
+  const { negocio, suscripcion } = usePanel();
+  // El plan de entrada (Mesa) es solo mostrador: sin mesas ni pedido desde la mesa.
+  if ((suscripcion?.plan_vigente ?? negocio.plan) !== "inicial") return <MesasDelSalon />;
+  return (
+    <section className="tarjeta mx-auto max-w-2xl p-6" style={estiloMarca(negocio.color)}>
+      <p className="text-4xl" aria-hidden>🔒</p>
+      <h1 className="mt-2 font-titulo text-3xl">Mesas y salón</h1>
+      <p className="mt-1 text-suave">Disponible desde el plan {NOMBRE_PLAN.basico}. Tu plan {NOMBRE_PLAN.inicial} es para vender por mostrador.</p>
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        {SALON_INCLUYE.map(([t, d]) => (
+          <li key={t} className="rounded-2xl bg-crema/80 p-3"><p className="font-extrabold">{t}</p><p className="text-sm text-suave">{d}</p></li>
+        ))}
+      </ul>
+      <Link href="/panel/suscripcion" className="btn-primario mt-5 inline-block">Pasarme a {NOMBRE_PLAN.basico}</Link>
+    </section>
+  );
+}
+
+const SALON_INCLUYE = [
+  ["Plano del salón", "Tus mesas por sector, como están en el local."],
+  ["Pedido desde la mesa", "El cliente escanea el QR y pide sin esperar al mozo."],
+  ["Llamado al mozo", "Aviso en la barra cuando una mesa llama o pide la cuenta."],
+  ["Cuenta por mesa", "Ves qué pidió cada mesa y la cobrás al cerrar."],
+];
+
+function MesasDelSalon() {
   const { negocio, usuario, suscripcion } = usePanel();
   // Reservas (Premium): la mesa asignada se marca "Reservada" desde 30 minutos antes. No cambia su estado.
   const reservadas = useMesasReservadas((suscripcion?.plan_vigente ?? negocio.plan) === "premium");

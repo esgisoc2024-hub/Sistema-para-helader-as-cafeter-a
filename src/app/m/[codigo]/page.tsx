@@ -151,6 +151,8 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
   if (carta.suspendido) return <Centro>La carta de {carta.negocio} no está disponible por acá en este momento. Pedile al personal.</Centro>;
 
   const hayPedidos = (estado?.pedidos.length ?? 0) > 0;
+  // Plan Mesa (de entrada): la carta del QR es para mirar; se pide en el mostrador.
+  const soloMirar = !!carta.solo_mirar && !esDemo;
 
   return (
     <main className="mx-auto min-h-dvh max-w-xl pb-32" style={estiloMarca(carta.color)}>
@@ -173,18 +175,20 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
           <img src={carta.logo_url} alt="" className="h-14 w-14 shrink-0 -rotate-3 rounded-2xl bg-papel object-contain shadow-md" />
         )}
         <h1 className="min-w-0 flex-1 sobre-fondo font-titulo text-4xl leading-none">{carta.negocio}</h1>
-        <span className="shrink-0 rotate-3 rounded-full bg-choco px-3 py-1.5 text-sm font-extrabold text-white">Mesa {carta.mesa}</span>
+        {!soloMirar && <span className="shrink-0 rotate-3 rounded-full bg-choco px-3 py-1.5 text-sm font-extrabold text-white">Mesa {carta.mesa}</span>}
       </header>
 
       <div className="sticky top-0 z-10 px-4 pb-3 pt-3 backdrop-blur-md">
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-papel/60 p-1 text-sm font-extrabold">
+        {soloMirar ? (
+          <p className="rounded-full bg-papel/85 px-4 py-2 text-center text-sm font-extrabold">Elegí tranquilo y pedí en el mostrador</p>
+        ) : <div className="grid grid-cols-2 gap-1 rounded-full bg-papel/60 p-1 text-sm font-extrabold">
           {(["carta", "pedido"] as const).map((v) => (
             <button key={v} onClick={() => setVista(v)}
               className={`rounded-full py-2 transition ${vista === v ? "bg-frutilla text-white shadow-sm" : "text-suave"}`}>
               {v === "carta" ? "Carta" : hayPedidos ? `Mi pedido (${estado!.pedidos.length})` : "Mi pedido"}
             </button>
           ))}
-        </div>
+        </div>}
         {vista === "carta" && (
           <nav aria-label="Categorías" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 text-sm">
             {carta.categorias.filter((c) => c.productos.length).map((c) => (
@@ -206,7 +210,7 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
               <ul className="grid grid-cols-2 gap-3">
                 {c.productos.map((p, i) => (
                   <li key={p.id} className={`animate-entrar ${p.foto_url ? "" : "col-span-2"}`} style={{ animationDelay: `${Math.min(i, 8) * 55}ms` }}>
-                    <button onClick={() => (p.grupos.length > 0 ? setEligiendo(p) : agregar(p, [], ""))}
+                    <button onClick={() => { if (soloMirar) return; if (p.grupos.length > 0) setEligiendo(p); else agregar(p, [], ""); }} disabled={soloMirar}
                       className={`tarjeta group relative w-full overflow-hidden text-left transition active:scale-[0.97] ${p.foto_url ? "flex h-full flex-col" : "flex items-center gap-3 p-4"}`}>
                       {p.foto_url && (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -217,8 +221,8 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
                         {p.descripcion && <p className="text-sm text-suave">{p.descripcion}</p>}
                         <p className="mt-1 font-extrabold text-frutilla">{precio(p.precio)}</p>
                       </div>
-                      <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-frutilla text-2xl font-extrabold text-white transition duration-300 group-active:rotate-180 group-active:scale-125 ${p.foto_url ? "absolute bottom-3 right-3" : ""}`}>+</span>
-                      <span className="sr-only">Agregar</span>
+                      {!soloMirar && <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-frutilla text-2xl font-extrabold text-white transition duration-300 group-active:rotate-180 group-active:scale-125 ${p.foto_url ? "absolute bottom-3 right-3" : ""}`}>+</span>}
+                      {!soloMirar && <span className="sr-only">Agregar</span>}
                     </button>
                   </li>
                 ))}
@@ -268,7 +272,7 @@ export default function CartaQR({ params }: { params: Promise<{ codigo: string }
         </div>
       )}
 
-      {unidades > 0 && !verCarrito && (
+      {unidades > 0 && !verCarrito && !soloMirar && (
         <div key={unidades} className="fixed inset-x-0 bottom-0 animate-rebote p-4">
           <button onClick={() => setVerCarrito(true)} className="btn-primario mx-auto flex w-full max-w-xl justify-between py-4 text-lg">
             <span>Ver pedido · {unidades}</span><span>{precio(totalCarrito)}</span>

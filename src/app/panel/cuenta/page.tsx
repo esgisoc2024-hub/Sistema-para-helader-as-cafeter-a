@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { usePanel } from "@/components/PanelContexto";
 import { fechaCorta, mensajeError } from "@/lib/formato";
 import { numeroWhatsapp } from "@/lib/club";
+import { NOMBRE_PLAN } from "@/lib/suscripcion";
 import type { DatosCobro } from "@/lib/cobro";
 import {
   PORCENTAJE_EMUNA, PORCENTAJE_NUEVO, PORCENTAJE_RECOMIENDA, enlaceRecomendacion, textoRecomendacion, type MiRecomendacion,
@@ -44,7 +45,7 @@ export default function MiCuenta() {
   }
 
   if (usuario.rol !== "duenio") return <p className="tarjeta p-6 text-center text-suave">Esta sección es solo para el dueño del local.</p>;
-  const plan = (suscripcion?.plan_vigente ?? negocio.plan) === "premium" ? "Premium" : "Básico";
+  const plan = NOMBRE_PLAN[suscripcion?.plan_vigente ?? negocio.plan];
   const link = r ? enlaceRecomendacion(r.codigo) : "";
   const mensaje = r ? textoRecomendacion(negocio.nombre, r.codigo) : "";
   const emuna = `Hola! Tengo el local ${negocio.nombre} en Mesa Match y quiero consultar por los servicios de marketing de EMUNÁ con el ${PORCENTAJE_EMUNA}% de descuento.`;

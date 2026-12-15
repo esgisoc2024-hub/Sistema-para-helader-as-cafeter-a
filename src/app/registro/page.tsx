@@ -9,29 +9,21 @@ import { useRouter, useSearchParams } from "next/navigation";
 import "@fontsource-variable/bricolage-grotesque/standard.css";
 import { supabase } from "@/lib/supabase";
 import { mensajeError, precio } from "@/lib/formato";
-import { DIAS_PRUEBA_BASE, PRECIOS_BASE } from "@/lib/suscripcion";
+import { DIAS_PRUEBA_BASE, INCLUYE, NOMBRE_PLAN, PLANES_ORDEN, PRECIOS_BASE, type Plan } from "@/lib/suscripcion";
 import { LISTA_RUBROS, RUBROS, esRubro, type Rubro } from "@/lib/rubros";
 import gelateria from "../../../public/inicio/gelateria.webp";
 import { urlPublica } from "@/lib/url";
 import { INSTAGRAM, medir } from "@/lib/medicion";
 
-type Plan = "basico" | "premium";
-const PLANES: Record<Plan, { nombre: string; para: string; incluye: string[] }> = {
-  basico: {
-    nombre: "Básico", para: "Para ordenar el salón",
-    incluye: ["Carta por QR con tu marca", "Comandas con campanita en la barra", "Mostrador y mapa de mesas", "Reportes de ventas y espera"],
-  },
-  premium: {
-    nombre: "Premium", para: "Para saber si ganás plata",
-    incluye: ["Todo lo del plan Básico", "Caja y libro diario", "Proveedores, gastos y cuentas por pagar", "Empleados, sueldos y resultado del mes"],
-  },
-};
+const PLANES: Record<Plan, { nombre: string; para: string; incluye: string[] }> = Object.fromEntries(
+  PLANES_ORDEN.map((x) => [x, { nombre: NOMBRE_PLAN[x], para: INCLUYE[x].para, incluye: INCLUYE[x].items.slice(0, 5) }]),
+) as Record<Plan, { nombre: string; para: string; incluye: string[] }>;
 const ventajas = (dias: number) => [`${dias} días de prueba gratis`, "Sin tarjeta de crédito", "Listo para usar en 15 minutos"];
 
 function Formulario() {
   const router = useRouter();
   const params = useSearchParams();
-  const [plan, setPlan] = useState<Plan>(params.get("plan") === "premium" ? "premium" : "basico");
+  const [plan, setPlan] = useState<Plan>(PLANES_ORDEN.includes(params.get("plan") as Plan) ? (params.get("plan") as Plan) : "basico");
   const rubroLink = params.get("rubro");
   const [rubro, setRubro] = useState<Rubro | null>(esRubro(rubroLink) ? rubroLink : null);
   const [nombre, setNombre] = useState("");
@@ -48,7 +40,7 @@ function Formulario() {
   const [confirmar, setConfirmar] = useState(false);
   const [config, setConfig] = useState({ dias_prueba: DIAS_PRUEBA_BASE, precios: PRECIOS_BASE });
   useEffect(() => {
-    supabase().rpc("config_publica").then(({ data }) => { if (data) setConfig(data as typeof config); });
+    supabase().rpc("config_publica").then(({ data }) => { if (data) setConfig((c) => ({ ...c, ...(data as typeof config), precios: { ...c.precios, ...(data as typeof config).precios } })); });
   }, []);
 
   async function crear(e: React.FormEvent) {
@@ -92,8 +84,8 @@ function Formulario() {
           <h2 className="lp-titulo mt-2 text-4xl leading-tight sm:text-5xl">Tu salón, <em>ordenado desde el primer día.</em></h2>
 
           <div className="mt-8 rounded-[22px] border border-white/15 bg-white/5 p-5 backdrop-blur">
-            <div className="grid grid-cols-2 gap-1 rounded-full bg-black/25 p-1 text-sm font-bold" role="radiogroup" aria-label="Plan">
-              {(["basico", "premium"] as Plan[]).map((x) => (
+            <div className="grid grid-cols-3 gap-1 rounded-full bg-black/25 p-1 text-sm font-bold" role="radiogroup" aria-label="Plan">
+              {PLANES_ORDEN.map((x) => (
                 <button key={x} type="button" role="radio" aria-checked={plan === x} onClick={() => setPlan(x)}
                   className={`rounded-full py-2 transition ${plan === x ? "bg-[var(--lp-laton)] text-[var(--lp-espresso)]" : "text-white/70"}`}>
                   {PLANES[x].nombre}
