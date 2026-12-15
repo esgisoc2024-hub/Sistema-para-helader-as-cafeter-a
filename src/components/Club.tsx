@@ -6,6 +6,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { mensajeError } from "@/lib/formato";
 import { claveTarjeta, fechaPromo, type ClubMesa, type Tarjeta } from "@/lib/club";
+import { MESES } from "@/lib/clientes";
 import { Hoja } from "@/components/ElegirOpciones";
 
 export function TarjetaSellos({ t }: { t: Tarjeta }) {
@@ -137,6 +138,8 @@ function Alta({ codigo, club, onListo }: { codigo: string; club: ClubMesa; onLis
   const [telefono, setTelefono] = useState("");
   const [email, setEmail] = useState("");
   const [acepta, setAcepta] = useState(true);
+  const [dia, setDia] = useState("");
+  const [mes, setMes] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const puede = nombre.trim() && (telefono.trim() || email.trim());
@@ -146,6 +149,7 @@ function Alta({ codigo, club, onListo }: { codigo: string; club: ClubMesa; onLis
     setEnviando(true); setError("");
     const { data, error } = await supabase().rpc("club_unirse", {
       p_codigo: codigo, p_nombre: nombre.trim(), p_telefono: telefono.trim() || null, p_email: email.trim() || null, p_acepta: acepta,
+      p_cumple_dia: dia && mes ? Number(dia) : null, p_cumple_mes: dia && mes ? Number(mes) : null,
     });
     setEnviando(false);
     if (error) return setError(mensajeError(error));
@@ -165,6 +169,19 @@ function Alta({ codigo, club, onListo }: { codigo: string; club: ClubMesa; onLis
         <input className="campo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={120} />
       </label>
       <p className="text-xs text-suave">Con el WhatsApp o el email alcanza.</p>
+      <fieldset>
+        <legend className="etiqueta">Tu cumpleaños (opcional, para saludarte)</legend>
+        <div className="grid grid-cols-2 gap-3">
+          <select className="campo" aria-label="Día" value={dia} onChange={(e) => setDia(e.target.value)}>
+            <option value="">Día</option>
+            {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+          </select>
+          <select className="campo" aria-label="Mes" value={mes} onChange={(e) => setMes(e.target.value)}>
+            <option value="">Mes</option>
+            {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+          </select>
+        </div>
+      </fieldset>
       <label className="flex items-start gap-3 text-sm text-suave">
         <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-frutilla)]" />
         <span>Acepto recibir promos de {club.negocio} por WhatsApp y email. Me puedo dar de baja cuando quiera.</span>

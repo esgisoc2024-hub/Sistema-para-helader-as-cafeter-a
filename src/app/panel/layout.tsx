@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen, ChartColumn, FileText, ChefHat, Coffee, HandCoins, LayoutGrid, Lock, LogOut, Menu, NotebookText, Percent, QrCode,
-  Gift, Plug, Receipt, CalendarDays, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
+  Gift, Boxes, Contact, Plug, Receipt, CalendarDays, Store, TrendingUp, Truck, Users, Wallet, X, Building2, CreditCard, type LucideIcon,
 } from "lucide-react";
 import { useSesion } from "@/lib/useSesion";
 import { supabase } from "@/lib/supabase";
@@ -168,6 +168,7 @@ const MI_LOCAL: Item[] = [
   { href: "/panel/suscripcion", texto: "Mi plan", icono: CreditCard },
 ];
 const CLIENTES: Item[] = [
+  { href: "/panel/clientes", texto: "Clientes", icono: Contact },
   { href: "/panel/reservas", texto: "Reservas", icono: CalendarDays },
   { href: "/panel/club", texto: "Club del local", icono: Gift },
 ];
@@ -178,6 +179,7 @@ const ADMINISTRACION: Item[] = [
   { href: "/panel/administracion/cobrar", texto: "Cuentas por cobrar", icono: HandCoins },
   { href: "/panel/administracion/pagar", texto: "Cuentas por pagar", icono: Receipt },
   { href: "/panel/administracion/proveedores", texto: "Proveedores", icono: Truck },
+  { href: "/panel/administracion/stock", texto: "Stock y recetas", icono: Boxes },
   { href: "/panel/administracion/empleados", texto: "Empleados y sueldos", icono: Users },
   { href: "/panel/administracion/margenes", texto: "Precios y márgenes", icono: Percent },
 ];

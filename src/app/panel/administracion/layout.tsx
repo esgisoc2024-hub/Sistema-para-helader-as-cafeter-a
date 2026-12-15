@@ -9,6 +9,7 @@ const INCLUYE = [
   ["Cuentas por cobrar", "Quién te debe y cuánto."],
   ["Gastos y cuentas por pagar", "Alquiler, luz, impuestos y vencimientos."],
   ["Proveedores", "Qué te vende cada uno, a qué costo y cuánto le debés."],
+  ["Stock y recetas", "Lo que tenés, lo que se gasta al vender y qué pedir."],
   ["Empleados y sueldos", "Sueldos con comisiones a medida."],
   ["Precios y márgenes", "Cuánto te deja cada producto."],
   ["Resultado del mes", "Si estás ganando o perdiendo plata."],

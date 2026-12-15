@@ -12,21 +12,24 @@ export type FormaMesa = "cuadrada" | "redonda";
 export interface Mesa { id: string; negocio_id: string; numero: number; codigo: string; estado: EstadoMesa; llamado_at: string | null; activa: boolean;
   sector_id: string | null; pos_x: number | null; pos_y: number | null; forma: FormaMesa; nombre: string | null }
 export interface Sector { id: string; negocio_id: string; nombre: string; orden: number }
-export interface Categoria { id: string; nombre: string; orden: number }
+export interface Categoria { id: string; nombre: string; orden: number; estacion?: Estacion; minutos?: number | null }
+export type Estacion = "cocina" | "barra";
 export interface Producto {
   id: string; categoria_id: string; nombre: string; descripcion: string | null; precio: number;
-  foto_url: string | null; disponible: boolean; orden: number;
+  foto_url: string | null; disponible: boolean; orden: number; minutos?: number | null;
 }
 export interface GrupoOpciones { id: string; nombre: string; orden: number }
 export interface Opcion { id: string; grupo_id: string; nombre: string; precio_extra: number; disponible: boolean; orden: number }
 export interface ProductoGrupo { producto_id: string; grupo_id: string; minimo: number; maximo: number; orden: number }
 export interface OpcionElegida { grupo: string; nombre: string; extra: number }
-export interface ItemPedido { id: string; nombre_producto: string; cantidad: number; precio_unitario: number; opciones: OpcionElegida[]; nota: string | null }
+export interface ItemPedido { id: string; nombre_producto: string; cantidad: number; precio_unitario: number; opciones: OpcionElegida[]; nota: string | null; estacion?: Estacion | null }
 export interface Pedido {
   // Un pedido de mostrador no tiene mesa: tiene número de ticket del día.
   id: string; mesa_id: string | null; cuenta_id: string; numero_mesa: number | null; numero_ticket: number | null;
   estado: EstadoPedido; origen: "qr" | "mozo" | "mostrador";
   total: number; creado_at: string; preparando_at: string | null; listo_at: string | null; entregado_at: string | null;
+  // Cocina con tiempos (PRO): tiempo objetivo y estaciones que ya terminaron.
+  minutos_objetivo?: number | null; estaciones_listas?: Estacion[];
   // Solo mostrador: cómo se lo lleva, datos del cliente (delivery) y descuento.
   entrega?: Entrega | null; cliente_nombre?: string | null; cliente_telefono?: string | null; cliente_direccion?: string | null;
   salio_at?: string | null; descuento?: number; descuento_motivo?: string | null;

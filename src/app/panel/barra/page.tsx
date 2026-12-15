@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bike, MessageCircle, Printer, X } from "lucide-react";
+import { Bike, Clock, Maximize2, MessageCircle, Minimize2, Printer, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { imprimirComandas, textoEntrega } from "@/lib/comandera";
 import { numeroWhatsapp } from "@/lib/club";
@@ -13,6 +13,8 @@ import { hora, minutosDesde, textoOpciones } from "@/lib/formato";
 import { usePanel } from "@/components/PanelContexto";
 import { StockRapido } from "@/components/StockRapido";
 import type { EstadoPedido, Pedido } from "@/lib/tipos";
+import { DEMORA_FIJA, ESTACIONES, estacionDe, estacionLista, estacionesDe, guardarFiltro, leerFiltro, semaforo, type Filtro } from "@/lib/cocina";
+import { TiemposYEstaciones } from "@/components/TiemposYEstaciones";
 
 const COLUMNAS: { estado: EstadoPedido; titulo: string; siguiente: EstadoPedido; accion: string }[] = [
   { estado: "nuevo", titulo: "Nuevos", siguiente: "preparando", accion: "Empezar" },
@@ -21,8 +23,26 @@ const COLUMNAS: { estado: EstadoPedido; titulo: string; siguiente: EstadoPedido;
 ];
 
 export default function Barra() {
-  const { negocio } = usePanel();
+  const { negocio, usuario, suscripcion } = usePanel();
+  const pro = (suscripcion?.plan_vigente ?? negocio.plan) === "premium";
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const [filtro, setFiltroEstado] = useState<Filtro>("todo");
+  const [grande, setGrande] = useState(false);
+  const [verTiempos, setVerTiempos] = useState(false);
+  const tablero = useRef<HTMLDivElement>(null);
+  useEffect(() => { setFiltroEstado(leerFiltro()); }, []);
+  useEffect(() => {
+    const salir = () => { if (!document.fullscreenElement) setGrande(false); };
+    document.addEventListener("fullscreenchange", salir);
+    return () => document.removeEventListener("fullscreenchange", salir);
+  }, []);
+  const estacion = pro && filtro !== "todo" ? filtro : null;
+  function elegirFiltro(f: Filtro) { setFiltroEstado(f); guardarFiltro(f); }
+  async function alternarGrande() {
+    if (grande) { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); setGrande(false); return; }
+    setGrande(true);
+    await tablero.current?.requestFullscreen?.().catch(() => {});
+  }
   const [ahora, setAhora] = useState(Date.now());
   const [verStock, setVerStock] = useState(false);
   const [verComandera, setVerComandera] = useState(false);
@@ -60,7 +80,7 @@ export default function Barra() {
       .on("postgres_changes", { event: "*", schema: "public", table: "pedidos", filter: `negocio_id=eq.${negocio.id}` }, () => cargar())
       .subscribe();
     const respaldo = setInterval(cargar, 20000); // por si se corta el tiempo real
-    const reloj = setInterval(() => setAhora(Date.now()), 30000);
+    const reloj = setInterval(() => setAhora(Date.now()), 15000);
     return () => { supabase().removeChannel(canal); clearInterval(respaldo); clearInterval(reloj); };
   }, [cargar, negocio.id]);
 
@@ -70,21 +90,48 @@ export default function Barra() {
     const { error } = await supabase().rpc("marcar_salio", { p_pedido: p.id });
     if (error) { alertaError(mensajeError(error)); cargar(); }
   }
+  async function estacionTermino(p: Pedido, e: "cocina" | "barra") {
+    setPedidos((l) => l.map((x) => (x.id === p.id ? { ...x, estaciones_listas: [...(x.estaciones_listas ?? []), e] } : x)));
+    const { error } = await supabase().rpc("estacion_lista", { p_pedido: p.id, p_estacion: e });
+    if (error) alertaError(mensajeError(error));
+    cargar();
+  }
   async function avanzar(p: Pedido, estado: EstadoPedido) {
     setPedidos((l) => l.map((x) => (x.id === p.id ? { ...x, estado } : x)).filter((x) => x.estado !== "entregado" && x.estado !== "cancelado"));
     await supabase().from("pedidos").update({ estado }).eq("id", p.id);
   }
 
+  const visibles = estacion ? pedidos.filter((p) => estacionesDe(p).includes(estacion)) : pedidos;
+  // En qué columna va cada pedido. Con una estación elegida, "Para entregar" incluye lo que esa estación ya terminó.
+  const columnaDe = (p: Pedido): EstadoPedido =>
+    estacion && p.estado !== "listo" && estacionLista(p, estacion) ? "listo" : p.estado;
+
   return (
-    <div style={estiloMarca(negocio.color)}>
+    <div ref={tablero} style={estiloMarca(negocio.color)} className={grande ? "h-full overflow-y-auto bg-crema p-5 text-[1.12rem]" : ""}>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="font-titulo text-2xl">Comandas</h1>
-        <span className="text-sm text-suave">{pedidos.length} en curso</span>
-        <div className="ml-auto flex gap-2">
+        <h1 className={`font-titulo ${grande ? "text-4xl" : "text-2xl"}`}>{estacion ? ESTACIONES.find((e) => e.id === estacion)?.texto : "Comandas"}</h1>
+        <span className="text-sm text-suave">{visibles.length} en curso</span>
+        {pro && (
+          <div role="tablist" aria-label="Estación" className="flex gap-1 rounded-full border border-borde bg-papel p-1 text-sm font-bold">
+            {([["todo", "Todo"], ["cocina", "Cocina"], ["barra", "Barra"]] as [Filtro, string][]).map(([f, t]) => (
+              <button key={f} role="tab" aria-selected={filtro === f} onClick={() => elegirFiltro(f)}
+                className={`rounded-full px-3.5 py-1.5 ${filtro === f ? "bg-frutilla text-white" : ""}`}>{t}</button>
+            ))}
+          </div>
+        )}
+        <div className="ml-auto flex flex-wrap gap-2">
           {/* La campanita está siempre activa: la maneja AvisosSalon en todo el panel. */}
           <span className="inline-flex items-center gap-1.5 rounded-full bg-menta/15 px-3 py-2 text-sm font-bold text-menta">
             <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-menta" />Campanita activa
           </span>
+          {pro && (
+            <button className="btn-secundario py-2 text-sm" onClick={alternarGrande}>
+              {grande ? <Minimize2 aria-hidden size={16} /> : <Maximize2 aria-hidden size={16} />} {grande ? "Salir" : "Pantalla grande"}
+            </button>
+          )}
+          {pro && usuario.rol === "duenio" && !grande && (
+            <button className="btn-secundario py-2 text-sm" onClick={() => setVerTiempos(true)}><Clock aria-hidden size={16} /> Tiempos y estaciones</button>
+          )}
           <button className="btn-secundario py-2 text-sm" onClick={() => setVerComandera(true)}>
             <Printer aria-hidden size={16} /> Comandera
             {comandera.automatica && <span className="rounded-full bg-menta/20 px-2 text-xs text-tinta">automática</span>}
@@ -99,7 +146,7 @@ export default function Barra() {
       {verStock ? <StockRapido /> : (
         <div className="grid gap-4 md:grid-cols-3">
           {COLUMNAS.map((col) => {
-            const lista = pedidos.filter((p) => p.estado === col.estado);
+            const lista = visibles.filter((p) => columnaDe(p) === col.estado);
             return (
               <section key={col.estado} className="rounded-2xl bg-borde/40 p-3">
                 <h2 className="mb-3 flex items-center justify-between px-1 font-semibold">
@@ -108,15 +155,44 @@ export default function Barra() {
                 <ul className="space-y-3">
                   {lista.map((p) => {
                     const espera = minutosDesde(p.creado_at, ahora);
-                    const demora = col.estado !== "listo" && espera >= 10;
+                    const objetivo = pro ? p.minutos_objetivo ?? DEMORA_FIJA : DEMORA_FIJA;
+                    const enCurso = col.estado !== "listo";
+                    const luz = semaforo(espera, objetivo);
+                    const demora = enCurso && (pro ? luz === "rojo" : espera >= DEMORA_FIJA);
+                    const estaciones = estacionesDe(p);
+                    const items = estacion ? p.items_pedido?.filter((it) => estacionDe(it) === estacion) : p.items_pedido;
+                    const otras = estaciones.filter((e) => e !== estacion);
+                    const esperandoOtra = estacion && col.estado === "listo" && p.estado !== "listo";
                     return (
                       <li key={p.id} className={`tarjeta p-3 ${demora ? "border-frutilla ring-2 ring-frutilla/30" : ""}`}>
-                        <div className="flex items-baseline justify-between">
-                          <p className="font-titulo text-2xl">{p.origen === "mostrador" ? `Mostrador · N° ${p.numero_ticket}` : `Mesa ${p.numero_mesa}`}</p>
-                          <p className={`text-sm font-semibold ${demora ? "text-frutilla-osc" : "text-suave"}`}>
-                            {espera} min · {hora(p.creado_at)}
-                          </p>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className={`font-titulo ${grande ? "text-3xl" : "text-2xl"}`}>{p.origen === "mostrador" ? `Mostrador · N° ${p.numero_ticket}` : `Mesa ${p.numero_mesa}`}</p>
+                          {pro && enCurso ? (
+                            <p className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${luz === "verde" ? "bg-menta" : luz === "amarillo" ? "bg-limon" : "bg-frutilla"}`}
+                              title={`Objetivo: ${objetivo} min`}>
+                              {espera}/{objetivo} min
+                            </p>
+                          ) : (
+                            <p className={`text-sm font-semibold ${demora ? "text-frutilla-osc" : "text-suave"}`}>
+                              {espera} min · {hora(p.creado_at)}
+                            </p>
+                          )}
                         </div>
+                        {pro && enCurso && (
+                          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-borde" aria-hidden>
+                            <div className={`h-full rounded-full ${luz === "verde" ? "bg-menta" : luz === "amarillo" ? "bg-limon" : "bg-frutilla"}`}
+                              style={{ width: `${Math.min(100, (espera / objetivo) * 100)}%` }} />
+                          </div>
+                        )}
+                        {pro && estaciones.length > 1 && (
+                          <p className="mt-1.5 flex flex-wrap gap-1 text-xs font-bold">
+                            {estaciones.map((e) => (
+                              <span key={e} className={`rounded-full px-2 py-0.5 ${estacionLista(p, e) || p.estado === "listo" ? "bg-menta/15 text-menta" : "bg-borde text-suave"}`}>
+                                {ESTACIONES.find((x) => x.id === e)?.texto} {estacionLista(p, e) || p.estado === "listo" ? "✓" : "…"}
+                              </span>
+                            ))}
+                          </p>
+                        )}
                         {p.origen === "mozo" && <p className="text-xs font-semibold uppercase text-suave">cargado por el mozo</p>}
                         {p.origen === "mostrador" && (
                           <p className={`text-xs font-semibold uppercase ${p.entrega === "delivery" ? "text-frutilla-osc" : "text-suave"}`}>
@@ -135,16 +211,25 @@ export default function Barra() {
                           </p>
                         )}
                         <ul className="mt-2 space-y-1.5">
-                          {p.items_pedido?.map((it) => (
+                          {items?.map((it) => (
                             <li key={it.id} className="leading-snug">
-                              <span className="font-semibold">{it.cantidad} × {it.nombre_producto}</span>
+                              <span className={`font-semibold ${grande ? "text-xl" : ""}`}>{it.cantidad} × {it.nombre_producto}</span>
                               {it.opciones.length > 0 && <span className="block text-sm text-choco">{textoOpciones(it.opciones)}</span>}
                               {it.nota && <span className="block text-sm italic text-frutilla-osc">“{it.nota}”</span>}
                             </li>
                           ))}
+                          {estacion && otras.length > 0 && (
+                            <li className="text-xs text-suave">+ lleva {otras.map((e) => ESTACIONES.find((x) => x.id === e)?.texto.toLowerCase()).join(" y ")}</li>
+                          )}
                         </ul>
                         <div className="mt-3 flex gap-2">
-                          {col.estado === "listo" && p.entrega === "delivery" && !p.salio_at ? (
+                          {esperandoOtra ? (
+                            <p className="flex-1 rounded-full bg-borde/60 py-2.5 text-center text-sm font-bold text-suave">
+                              Esperando {otras.filter((e) => !estacionLista(p, e)).map((e) => ESTACIONES.find((x) => x.id === e)?.texto.toLowerCase()).join(" y ")}
+                            </p>
+                          ) : estacion && col.estado === "preparando" ? (
+                            <button className="btn-primario flex-1 py-2.5" onClick={() => estacionTermino(p, estacion)}>Listo</button>
+                          ) : col.estado === "listo" && p.entrega === "delivery" && !p.salio_at ? (
                             <button className="btn-primario flex-1 py-2.5" onClick={() => marcarSalio(p)}><Bike aria-hidden size={18} /> Salió</button>
                           ) : (
                             <button className="btn-primario flex-1 py-2.5" onClick={() => avanzar(p, col.siguiente)}>{col.accion}</button>
@@ -172,6 +257,7 @@ export default function Barra() {
         </div>
       )}
 
+      {verTiempos && <TiemposYEstaciones onCerrar={() => setVerTiempos(false)} />}
       {verComandera && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-tinta/40 p-4" onClick={() => setVerComandera(false)}>
           <div role="dialog" aria-modal aria-labelledby="titulo-comandera" onClick={(e) => e.stopPropagation()}
