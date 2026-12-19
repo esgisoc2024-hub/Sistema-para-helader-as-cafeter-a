@@ -231,9 +231,12 @@ h1, h2, h3 { font-family: var(--fuente-titulos); font-weight: 500; line-height: 
 .testimonio__nota { display: flex; flex-direction: column; align-items: center; gap: .3rem; margin-bottom: 2.5rem; font-size: .95rem; }
 .testimonio__numero { font-family: var(--fuente-titulos); font-size: clamp(4.5rem, 12vw, 8rem); line-height: .9; font-style: italic; }
 .testimonio__estrellas { letter-spacing: .3em; font-size: 1.1rem; }
-.testimonio blockquote { margin: 0 auto; max-width: 52rem; }
-.testimonio blockquote p { font-family: var(--fuente-titulos); font-size: clamp(1.5rem, 3.4vw, 2.5rem); line-height: 1.25; margin: 0 0 1.5rem; }
-.testimonio blockquote footer { font-size: .95rem; opacity: .85; }
+.testimonio__resenas { display: grid; gap: 3rem; max-width: 76rem; margin: 0 auto; }
+.resena { margin: 0; }
+.resena__estrellas { display: block; letter-spacing: .25em; font-size: .95rem; margin-bottom: 1rem; color: var(--terracota-suave); }
+.resena p { font-family: var(--fuente-titulos); font-size: clamp(1.15rem, 2.4vw, 1.9rem); line-height: 1.3; margin: 0 0 1.2rem; text-wrap: pretty; }
+.resena footer { font-size: .95rem; opacity: .85; }
+@media (min-width: 900px) { .testimonio__resenas { grid-template-columns: 1fr 1fr; gap: 5vw; text-align: left; } }
 
 /* ── Pie ── */
 .pie { background: var(--crema); padding: 5rem var(--margen) 1.5rem; overflow: hidden; }

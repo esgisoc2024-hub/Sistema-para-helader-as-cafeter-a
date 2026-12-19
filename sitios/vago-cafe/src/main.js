@@ -7,7 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import {
   MODO_DEMO, negocio, hero, fotosTunel, destacados, historia, notasMargen,
-  recorrido, categorias, carta, testimonio,
+  recorrido, categorias, carta, resenas,
 } from './contenido.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -134,10 +134,12 @@ if (conPuntero) {
 // ── Testimonio ────────────────────────────────────────────────
 $('[data-nota]').textContent = negocio.google.nota;
 $('[data-opiniones]').textContent = `${negocio.google.opiniones} opiniones en Google`;
-$('[data-testimonio]').innerHTML = `
-  ${testimonio.esEjemplo ? '<p class="marca-demo marca-demo--fuerte">Texto de ejemplo · reemplazar por una reseña real</p>' : ''}
-  <p>“${esc(testimonio.texto)}”</p>
-  <footer>${esc(testimonio.autor)} · ${esc(testimonio.fuente)}</footer>`;
+$('[data-testimonio]').innerHTML = resenas.map((r) => `
+  <blockquote class="resena">
+    <span class="resena__estrellas" aria-label="${r.estrellas} de 5 estrellas">${'★'.repeat(r.estrellas)}</span>
+    <p>“${esc(r.texto)}”</p>
+    <footer>${esc(r.autor)} · Reseña de Google</footer>
+  </blockquote>`).join('');
 
 // ── Perezoso (logo) en todos los lugares marcados ─────────────
 $$('[data-perezoso]').forEach((el) => el.style.setProperty('--logo', `url(${ruta('perezoso.svg')})`));

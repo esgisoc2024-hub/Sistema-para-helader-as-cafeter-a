@@ -112,8 +112,10 @@ export const categorias = ['Café', 'Pastelería', 'Salado', 'Bebidas'];
 // aConfirmar: true = lo vimos en sus fotos o redes pero falta que el cliente lo confirme.
 export const carta = [
   { id: 'cafe-especialidad', nombre: 'Café de especialidad', detalle: 'Espresso, cortado, con leche y más.', categoria: 'Café', foto: 'fotos/ilustrativas/carta-latte.webp', ilustrativa: true },
+  { id: 'cold-brew', nombre: 'Cold brew', detalle: 'Café frío, ideal para los días de calor.', categoria: 'Café', foto: 'fotos/ilustrativas/carta-cold-brew.webp', ilustrativa: true, aConfirmar: true },
   { id: 'tarta-de-queso', nombre: 'Tarta de queso', detalle: 'La favorita de las reseñas.', categoria: 'Pastelería', foto: 'fotos/ilustrativas/tarta-de-queso.webp', ilustrativa: true },
   { id: 'viennoiserie-frutas', nombre: 'Viennoiserie con pastelera y frutas', detalle: 'Hojaldre, crema pastelera, kiwi, frutilla y arándanos.', categoria: 'Pastelería', foto: 'fotos/vago/viennoiserie.webp', aConfirmar: true },
+  { id: 'tostado-completo', nombre: 'Tostado completo', detalle: 'Abundante, para compartir.', categoria: 'Salado', foto: 'fotos/ilustrativas/carta-tostado.webp', ilustrativa: true, aConfirmar: true },
   { id: 'scon-jamon-rucula', nombre: 'Scon con jamón y rúcula', detalle: 'El salado más pedido.', categoria: 'Salado', foto: null },
   { id: 'sandwich-carne', nombre: 'Sándwich de carne y queso con papas', detalle: 'Con lechuga, tomate y papas rústicas.', categoria: 'Salado', foto: 'fotos/vago/sandwich-y-salon.webp', aConfirmar: true },
   { id: 'rollo-verduras', nombre: 'Rollo de verduras con papas', detalle: 'Relleno salteado y papas rústicas.', categoria: 'Salado', foto: 'fotos/vago/terraza-rollo.webp', aConfirmar: true },
@@ -121,10 +123,17 @@ export const carta = [
   { id: 'cervezas', nombre: 'Cervezas', detalle: 'Para el picoteo de la tarde.', categoria: 'Bebidas', foto: 'fotos/vago/picoteo.webp', aConfirmar: true },
 ];
 
-// Testimonio. EJEMPLO: reemplazar por una reseña real de Google con el nombre que figura ahí.
-export const testimonio = {
-  esEjemplo: true,
-  texto: 'Texto de ejemplo: acá va una reseña real de Google, copiada tal cual, sobre la tarta de queso o la atención.',
-  autor: 'Nombre de quien la escribió',
-  fuente: 'Reseña de Google',
-};
+// Reseñas reales de Google, copiadas tal cual (solo se unieron los renglones).
+// Para cambiar una: copiá el texto exacto de Google y el nombre como figura ahí (nombre e inicial del apellido).
+export const resenas = [
+  {
+    texto: 'Lugar que me encanta venir cada vez que puedo. La atención de NATI un 10. Sobre todo rico café, el cold brew una bebida fría ideal para los días de calor. Cómo barista es un golazo encontrar lugares como este en la zona',
+    autor: 'Iris G.',
+    estrellas: 5,
+  },
+  {
+    texto: 'El lugar súper lindo. Todo riquísimo, porciones abundantes, el tostado completo espectacular, lo compartimos y comimos re bien. Muy buena atención de las chicas!! Muy recomendable y sin dudas vamos a volver!!',
+    autor: 'Yamila N.',
+    estrellas: 5,
+  },
+];

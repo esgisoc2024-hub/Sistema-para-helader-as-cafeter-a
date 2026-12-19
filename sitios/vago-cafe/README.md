@@ -16,7 +16,7 @@ npm run build    # deja el sitio listo para subir en la carpeta dist/
 
 | Qué | Dónde |
 |---|---|
-| Textos, frase central, destacados, historia, recorrido, testimonio | `src/contenido.js` |
+| Textos, frase central, destacados, historia, recorrido, reseñas | `src/contenido.js` |
 | Carta (platos, categorías, fotos de cada plato) | `src/contenido.js`, lista `carta` y `categorias` |
 | Horarios, dirección, Instagram, nota de Google | `src/contenido.js`, bloque `negocio` |
 | Fotos | `public/fotos/vago/` (reales) y `public/fotos/ilustrativas/` (de relleno) |
@@ -32,5 +32,5 @@ y escribí su nombre en `src/contenido.js` donde estaba la anterior.
 - **Fotos ilustrativas** (Unsplash, no son del local): tarta de queso, café, medialunas y otras del túnel. Ver `CREDITOS.md`.
 - **Scon con jamón y rúcula**: sin foto, se muestra la tarjeta "Foto real pendiente".
 - **Logo**: el perezoso está trazado a vector desde una foto del cartel (`public/perezoso.svg`). Es provisorio: reemplazar por el archivo original.
-- **Testimonio**: texto de ejemplo, marcado. Reemplazar por una reseña real de Google.
+- **Reseñas**: dos reseñas reales de Google (Iris G. y Yamila N.), copiadas tal cual, en `resenas` de `src/contenido.js`.
 - **Carta**: sin precios. Los platos marcados "a confirmar" salen de sus fotos y hay que validarlos con el cliente.
